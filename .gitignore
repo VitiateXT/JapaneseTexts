@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Dictionaries: start.sh downloads them again
+/data/dict.db*
+
+# Personal data: cards, changed translations, cached lookups, texts you added
+/data/user.db*
+/texts/own-*.json
+yomu-backup-*.json
+yomu-anki-*.txt
+
+# Android: build output and files copied in by tools/assets.sh
+/android/.gradle/
+/android/.kotlin/
+build/
+/android/app/generated-assets/
+local.properties
+*.apk
+*.aab
+
+# Signing keys
+*.keystore
+*.jks
+
+# Editors and system
+.idea/
+.vscode/
+*.iml
+*.swp
+.DS_Store

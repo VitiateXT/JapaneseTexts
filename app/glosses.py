@@ -1,0 +1,208 @@
+"""Word-for-word glosses for the grammar pieces a dictionary handles badly.
+
+Key: (dictionary form, coarse part of speech) -> (short gloss, explanation).
+Coarse parts of speech are the ones Sudachi reports; helper verbs use "helper".
+"""
+
+PARTICLES = {
+    ("は", "係助詞"): ("as-for", "Topic marker, pronounced “wa”. Sets what the sentence is about."),
+    ("も", "係助詞"): ("also", "“Also / even”. Replaces は or が."),
+    ("こそ", "係助詞"): ("especially", "Strong emphasis on the word before it."),
+    ("しか", "係助詞"): ("nothing-but", "“Only”, always with a negative verb."),
+    ("が", "格助詞"): ("[subject]", "Marks who or what does the action, or what exists."),
+    ("を", "格助詞"): ("[object]", "Marks what the action is done to; with movement verbs, the place passed through. Pronounced “o”."),
+    ("に", "格助詞"): ("to/at", "Target, time or location: “to, at, in, on”. With passive verbs, “by”."),
+    ("へ", "格助詞"): ("toward", "Direction. Pronounced “e”."),
+    ("で", "格助詞"): ("at/by", "Place where something happens, or the means used."),
+    ("と", "格助詞"): ("with/as", "“And”, “together with”, or marks what is said or thought (a spoken quotation mark)."),
+    ("から", "格助詞"): ("from", "Starting point in place or time."),
+    ("より", "格助詞"): ("than/from", "Comparison: “than”. In older style also “from”."),
+    ("の", "格助詞"): ("’s", "Links two nouns: A の B = “A’s B”. In a describing clause it can stand for が."),
+    ("って", "格助詞"): ("“…”", "Casual quotation marker, like と."),
+    ("や", "副助詞"): ("and-such", "Lists examples: “A, B and so on”."),
+    ("まで", "副助詞"): ("until", "End point: “until, as far as, even”."),
+    ("だけ", "副助詞"): ("only", "Limits: “only, just”."),
+    ("ばかり", "副助詞"): ("just/only", "“Nothing but”, or after た “have just done”."),
+    ("ほど", "副助詞"): ("extent", "Degree: “about, as much as”."),
+    ("くらい", "副助詞"): ("about", "Approximate amount or degree."),
+    ("ぐらい", "副助詞"): ("about", "Approximate amount or degree."),
+    ("など", "副助詞"): ("etc.", "“And so on, such as”."),
+    ("か", "副助詞"): ("or/some-", "“Or”; after a question word “some-” (だれか = someone)."),
+    ("でも", "副助詞"): ("even/or-so", "“Even”, or a soft suggestion “… or something”."),
+    ("って", "副助詞"): ("speaking-of", "Casual topic marker."),
+    ("ずつ", "副助詞"): ("each", "“Each, at a time”."),
+    ("て", "接続助詞"): ("-and/-ing", "The て-form: links to the next action or helper verb."),
+    ("ば", "接続助詞"): ("if", "Condition: “if”."),
+    ("と", "接続助詞"): ("when/if", "“When / whenever / if”: the second part follows automatically."),
+    ("が", "接続助詞"): ("but", "“But”, or a soft lead-in."),
+    ("から", "接続助詞"): ("because", "Gives the reason: “because, so”."),
+    ("けれど", "接続助詞"): ("but", "“But, although”."),
+    ("けれども", "接続助詞"): ("but", "“But, although”."),
+    ("けど", "接続助詞"): ("but", "“But, although” (casual)."),
+    ("ながら", "接続助詞"): ("while", "Two actions at the same time."),
+    ("し", "接続助詞"): ("and-besides", "Adds reasons or facts."),
+    ("つつ", "接続助詞"): ("while", "Written style: “while”."),
+    ("たり", "接続助詞"): ("and-the-like", "Lists example actions: “do things like”."),
+    ("たり", "副助詞"): ("and-the-like", "Lists example actions: “do things like”."),
+    ("の", "準体助詞"): ("one/fact", "Turns what comes before into a noun; in のです it adds an explaining tone."),
+    ("か", "終助詞"): ("?", "Turns the sentence into a question."),
+    ("ね", "終助詞"): ("right?", "Looks for agreement."),
+    ("よ", "終助詞"): ("!", "Tells the listener something new: “you know”."),
+    ("な", "終助詞"): ("!/don’t", "Feeling or musing; after a dictionary-form verb it means “don’t”."),
+    ("なあ", "終助詞"): ("(musing)", "Expresses feeling or a wish."),
+    ("の", "終助詞"): ("?/(soft)", "Casual question or soft explanation."),
+    ("わ", "終助詞"): ("(soft)", "Softens or adds feeling."),
+    ("ぞ", "終助詞"): ("!", "Strong emphasis, rough."),
+    ("ぜ", "終助詞"): ("!", "Strong emphasis, rough."),
+    ("さ", "終助詞"): ("(filler)", "Casual emphasis."),
+    ("とも", "終助詞"): ("of-course", "“Of course”."),
+    ("かしら", "終助詞"): ("I-wonder", "“I wonder”."),
+}
+
+AUXILIARIES = {
+    "ます": ("(polite)", "Polite verb ending."),
+    "た": ("-ed", "Past or completed."),
+    "だ": ("is", "“Is / are”, plain style."),
+    "です": ("is", "“Is / are”, polite style. After an adjective it only adds politeness."),
+    "ない": ("not", "Negative."),
+    "ぬ": ("not", "Negative (the ん in ません, and older ぬ / ず)."),
+    "ず": ("without", "“Without doing / not”."),
+    "れる": ("be-done/can", "Passive (“is done by”), possibility (“can”), or respect."),
+    "られる": ("be-done/can", "Passive (“is done by”), possibility (“can”), or respect."),
+    "せる": ("make/let", "Causative: make or let someone do it."),
+    "させる": ("make/let", "Causative: make or let someone do it."),
+    "たい": ("want-to", "The speaker wants to do it."),
+    "たがる": ("wants-to", "Someone else shows that they want to do it."),
+    "う": ("let’s/will", "Intention or suggestion: “let’s, I’ll”; with だろう “probably”."),
+    "よう": ("let’s/will", "Intention or suggestion: “let’s, I’ll”."),
+    "まい": ("won’t", "“Probably not / will not”."),
+    "らしい": ("it-seems", "“It seems, apparently”."),
+    "べし": ("should", "“Should, must”."),
+    "や": ("is (dialect)", "Kansai dialect for だ."),
+    "じゃ": ("is (old)", "Old man’s or dialect だ."),
+    "り": ("-ed (old)", "Classical completed form."),
+    "なり": ("is (old)", "Classical “is”."),
+    "たり": ("is (old)", "Classical form."),
+    "き": ("-ed (old)", "Classical past."),
+    "ちゃう": ("end-up", "Casual てしまう: “do completely / unfortunately”."),
+    "てる": ("be …ing", "Casual ている."),
+    "とく": ("do-ahead", "Casual ておく."),
+}
+
+# た and だ change meaning in these inflected surfaces.
+AUX_SURFACE = {
+    ("た", "たら"): ("if/when", "“If / when (it has happened)”."),
+    ("た", "だら"): ("if/when", "“If / when (it has happened)”."),
+    ("た", "たろう"): ("probably-did", "“Probably did”."),
+    ("だ", "なら"): ("if-it-is", "“If it is / as for”."),
+    ("だ", "な"): ("being", "Connects a な-adjective or a noun to what follows."),
+    ("だ", "に"): ("-ly", "Turns the word before it into an adverb: “-ly, in that way”."),
+    ("だ", "で"): ("is-and", "“Is, and …”: the linking form of だ."),
+    ("だ", "だろう"): ("probably", "“Probably / right?”."),
+    ("だ", "だろ"): ("probably", "First half of だろう, “probably”."),
+    ("です", "でしょ"): ("probably", "First half of でしょう, “probably”."),
+    ("ます", "ましょう"): ("let’s/shall", "“Let’s, shall we, I’ll” (polite)."),
+    ("です", "でしょう"): ("probably", "“Probably / right?” (polite)."),
+    ("ます", "ましょ"): ("(polite)", "Polite ending before う: together ましょう, “let’s”."),
+}
+
+# Verbs that become grammar after the て-form.
+HELPERS = {
+    "いる": ("be …ing", "ている: an action in progress or a state that continues."),
+    "おる": ("be …ing", "ておる: older or humble ている."),
+    "ある": ("is-done", "てある: something has been done and stays that way."),
+    "しまう": ("end-up", "てしまう: done completely, or unfortunately."),
+    "いく": ("go-on", "ていく: away from here, or continuing from now."),
+    "くる": ("come", "てくる: towards here, or starting and building up to now."),
+    "みる": ("try", "てみる: do it and see."),
+    "おく": ("do-ahead", "ておく: do in advance or leave as it is."),
+    "あげる": ("for-someone", "てあげる: do it as a favour for someone."),
+    "やる": ("for-someone", "てやる: do it for someone (plain or rough)."),
+    "くれる": ("for-me", "てくれる: someone kindly does it for me."),
+    "くださる": ("please/for-me", "てくださる / てください: a polite request or favour."),
+    "もらう": ("have-done", "てもらう: get someone to do it for me."),
+    "いただく": ("have-done", "ていただく: humble てもらう."),
+    "いらっしゃる": ("be …ing", "Respectful ている."),
+    "ごらん": ("try", "てごらん: “go ahead and try”."),
+}
+
+WORDS = {
+    ("する", "動詞"): "do", ("なる", "動詞"): "become", ("ある", "動詞"): "exist",
+    ("いる", "動詞"): "be (alive)", ("言う", "動詞"): "say", ("いう", "動詞"): "say", ("居る", "動詞"): "be (alive)",
+    ("来る", "動詞"): "come", ("くる", "動詞"): "come", ("行く", "動詞"): "go", ("いく", "動詞"): "go",
+    ("やる", "動詞"): "do", ("できる", "動詞"): "can/be made", ("くださる", "動詞"): "give (to me)",
+    ("こと", "名詞"): "thing/fact", ("もの", "名詞"): "thing", ("ところ", "名詞"): "place",
+    ("とき", "名詞"): "time/when", ("よう", "形状詞"): "way/like", ("そう", "形状詞"): "looks-like",
+    ("みたい", "形状詞"): "like", ("そう", "副詞"): "so", ("こう", "副詞"): "like-this",
+    ("ない", "形容詞"): "not/none", ("よい", "形容詞"): "good", ("いい", "形容詞"): "good",
+    ("さん", "接尾辞"): "Mr/Ms", ("くん", "接尾辞"): "(boy’s name)", ("君", "接尾辞"): "(boy’s name)",
+    ("ちゃん", "接尾辞"): "(dear)", ("さま", "接尾辞"): "(honoured)", ("様", "接尾辞"): "(honoured)",
+    ("たち", "接尾辞"): "(plural)", ("達", "接尾辞"): "(plural)", ("ら", "接尾辞"): "(plural)",
+    ("お", "接頭辞"): "(polite)", ("ご", "接頭辞"): "(polite)", ("御", "接頭辞"): "(polite)",
+    ("その", "連体詞"): "that", ("この", "連体詞"): "this", ("あの", "連体詞"): "that-over-there",
+    ("どの", "連体詞"): "which", ("それ", "代名詞"): "that", ("これ", "代名詞"): "this",
+    ("あれ", "代名詞"): "that-over-there", ("ここ", "代名詞"): "here", ("そこ", "代名詞"): "there",
+    ("あそこ", "代名詞"): "over-there", ("どこ", "代名詞"): "where", ("何", "代名詞"): "what",
+    ("なに", "代名詞"): "what", ("なん", "代名詞"): "what", ("だれ", "代名詞"): "who", ("誰", "代名詞"): "who",
+    ("わたし", "代名詞"): "I", ("私", "代名詞"): "I", ("ぼく", "代名詞"): "I (male)", ("僕", "代名詞"): "I (male)",
+    ("ある", "連体詞"): "a-certain", ("或", "連体詞"): "a-certain", ("或る", "連体詞"): "a-certain",
+    ("そう", "名詞"): "they-say", ("おじいさん", "名詞"): "old-man/grandpa", ("おばあさん", "名詞"): "old-woman/grandma",
+    ("けっして", "副詞"): "(never)", ("決して", "副詞"): "(never)", ("よく", "副詞"): "well/often", ("流れる", "動詞"): "flow",
+    ("聞く", "動詞"): "hear/ask", ("きく", "動詞"): "hear/ask", ("のぼる", "動詞"): "climb", ("登る", "動詞"): "climb",
+    ("ため", "名詞"): "sake/purpose", ("川上", "名詞"): "upstream", ("きみ", "代名詞"): "you", ("君", "代名詞"): "you", ("サイン", "名詞"): "sign",
+    ("すむ", "動詞"): "live", ("いける", "動詞"): "can-go", ("ほる", "動詞"): "dig", ("かえる", "動詞"): "return/change",
+    ("あげる", "動詞"): "give/raise", ("ども", "接尾辞"): "(plural)", ("うち", "名詞"): "home/inside", ("まあ", "副詞"): "well",
+    ("まあ", "感動詞"): "well", ("さあ", "感動詞"): "come-on", ("かける", "動詞"): "hang/put", ("いったい", "副詞"): "on-earth",
+    ("気", "名詞"): "spirit/feeling", ("と", "名詞"): "door", ("ん", "感動詞"): "hm?", ("あと", "名詞"): "after/behind",
+    ("早い", "形容詞"): "early/fast", ("しばらく", "副詞"): "for-a-while", ("おくれる", "動詞"): "please/be-late",
+    ("たずねる", "動詞"): "visit/ask", ("みなさん", "名詞"): "everyone", ("好き", "形状詞"): "liked", ("柿", "名詞"): "persimmon",
+    ("アイドル", "名詞"): "idol", ("一寸法師", "名詞"): "Issun-boshi", ("いでる", "動詞"): "come/go", ("め", "接尾辞"): "-th",
+    ("目", "接尾辞"): "-th", ("なか", "名詞"): "inside", ("月", "名詞"): "moon", ("おうち", "名詞"): "home",
+    ("一人", "名詞"): "one-person/alone", ("ひとり", "名詞"): "one-person/alone", ("神さま", "名詞"): "god",
+    ("ごらん", "名詞"): "look", ("うまい", "形容詞"): "tasty/skilful", ("いただく", "動詞"): "receive/eat",
+    ("上", "名詞"): "top/on", ("中", "名詞"): "inside", ("前", "名詞"): "front/before", ("後", "名詞"): "after",
+    ("浴びる", "動詞"): "bathe-in", ("つける", "動詞"): "attach/light", ("出る", "動詞"): "go-out/appear", ("月", "接尾辞"): "month", ("日", "接尾辞"): "day",
+    ("月", "名詞助数詞"): "month", ("日", "名詞助数詞"): "day",
+}
+
+# Token runs that read better as one unit (anywhere in a sentence).
+FIXED = {
+    "ので": ("because", "Gives the reason: “because, so”."),
+    "のに": ("although", "“Although, even though”; or “in order to”."),
+    "という": ("called/that", "と + いう: “called …”, or “(the fact) that …”."),
+    "といふ": ("called/that", "Old spelling of という."),
+}
+
+# The same, but only at the start of a clause.
+OPENERS = {
+    "それから": ("and-then", "“And then, after that”."), "それで": ("so/and-then", "“So, and then”."),
+    "それでは": ("well-then", "“Well then”."), "それでも": ("even-so", "“Even so, still”."),
+    "それに": ("besides", "“Besides, what is more”."), "それなら": ("in-that-case", "“In that case”."),
+    "だから": ("so", "“So, therefore”."), "ですから": ("so", "“So, therefore” (polite)."),
+    "ところが": ("however", "“However” (something unexpected)."), "ところで": ("by-the-way", "“By the way”."),
+    "すると": ("then", "“Then, whereupon”."), "そこで": ("so/thereupon", "“So, thereupon”."),
+    "そうして": ("and-then", "“And then”, older そして."), "そうすると": ("then", "“Then, if so”."),
+    "けれども": ("but", "“But, however”."), "でも": ("but", "“But”."), "では": ("well-then", "“Well then”."),
+    "じゃあ": ("well-then", "“Well then” (casual)."), "なぜなら": ("because", "“The reason is”."),
+}
+
+# Strings the tokenizer cuts in the wrong place: reading, part of speech, gloss.
+PHRASES = {
+    "しば刈り": ("しばかり", "名詞", "firewood-gathering"),
+    "もるもっと": ("もるもっと", "名詞", "guinea-pig"),
+    "子がに": ("こがに", "名詞", "young-crab"),
+    "りゅう宮": ("りゅうぐう", "名詞", "Dragon-Palace"),
+    "たんじょうび": ("たんじょうび", "名詞", "birthday"),
+}
+
+# After a number.
+COUNTERS = {
+    "人": "people", "時": "o’clock", "分": "minutes", "月": "month", "日": "day", "つ": "(things)", "枚": "(flat things)",
+    "匹": "(animals)", "ひき": "(animals)", "ぴき": "(animals)", "びき": "(animals)", "本": "(long things)", "年": "year",
+    "円": "yen", "回": "times", "度": "times", "冊": "(books)", "番": "number", "羽": "(birds)", "歳": "years-old", "才": "years-old",
+    "階": "floor", "時間": "hours", "週間": "weeks", "頭": "(large animals)", "軒": "(houses)", "杯": "cupfuls", "秒": "seconds",
+    "時半": "o’clock-half", "里": "ri (≈4 km)", "台": "(machines)", "番目": "-th", "段": "steps", "週": "week",
+}
+WEEKDAYS = {"月": "Monday", "火": "Tuesday", "水": "Wednesday", "木": "Thursday", "金": "Friday", "土": "Saturday", "日": "Sunday"}
+QUOTING = {"言う", "いう", "云う", "思う", "おもう", "考える", "かんがえる", "聞く", "きく", "呼ぶ", "よぶ", "申す", "答える",
+           "こたえる", "叫ぶ", "さけぶ", "書く", "読む", "尋ねる", "たずねる", "おっしゃる", "する", "怒鳴る", "つぶやく"}

@@ -1,0 +1,135 @@
+{
+"id": "az004725",
+"order": 27,
+"title": "たけのこ",
+"title_en": "The bamboo shoot",
+"description": "No kanji, spaces between words.",
+"level": 3,
+"author": "新美南吉",
+"source": "https://www.aozora.gr.jp/cards/000121/card4725.html",
+"license": "Public domain in Japan (Aozora Bunko); recording: LibriVox, public domain",
+"audio": [
+{
+"title": "Recording",
+"file": "yonendowa1_22_takenoko_niimi_64kb.mp3"
+}
+],
+"paragraphs": [
+{
+"text": "たけのこは　はじめ　じびたの　したに　いて、あっち　こっちへ　くぐって　いく　もので　あります。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "そして、あめが　ふった　あとなどに　ぽこぽこと　つちから　あたまを　だすので　あります。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "さて、この　おはなしは、まだ　その　たけのこが　じびたの　なかに　いた　ときの　ことです。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "たけのこたちは　とおくへ　いきたがって　しようが　ないので、おかあさんの　たけが、",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「そんなに　とおくへ　いっちゃ　いけないよ、やぶの　そとに　でると　うまの　あしに　ふまれるから」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "と　しかって　おりました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "しかし、いくら　しかられても、ひとつの　たけのこは　どんどん　とおくへ　もぐって　いくので　ありました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「おまえは　なぜ　おかあさんの　いう　ことを　きかないの」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "と　おかあさんの　たけが　ききました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「あっちの　ほうで　うつくしい　やさしい　こえが　わたしを　よぶからです」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "と　その　たけのこは　こたえました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「わたしたちには　なんにも　きこえやしない」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "と　ほかの　たけのこたちは　いいました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「けれど、わたしには　きこえます。それは　もう　なんとも　いわれぬ　よい　こえです」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "と　その　たけのこは　いいました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "そして　どんどん　はなれて　いきました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "とうとう　この　たけのこは　ほかの　たけのこたちと　わかれて、かきねの　そとに　あたまを　だして　しまいました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "すると　そこへ　よこぶえを　もった　ひとが　ちかよって　きて、",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「おや、おまえは　まいごの　たけのこだね」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "と　いいました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「いえいえ、わたしは、あなたの　ふいて　いらっしゃった、その　ふえの　こえが　あんまり　よかったので、こっちへ　さそわれて　きました」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "と　たけのこは　こたえました。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "さて、この　たけのこは　おおきく　かたく　なった　とき、りっぱな　よこぶえと　なりました。",
+"ruby": [],
+"heading": false
+}
+],
+"chars": 759
+}

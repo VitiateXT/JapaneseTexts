@@ -1,0 +1,411 @@
+{
+"id": "kc012",
+"order": 19,
+"title": "ラーメン麺太の冒険",
+"title_en": "The adventures of Ramen Menta",
+"description": "A noodle swims through soups. Casual speech.",
+"level": 2,
+"author": "国際交流基金関西国際センター (Japan Foundation, Kansai)",
+"source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
+"license": "CC BY-NC 2.1 JP",
+"audio": [
+{
+"title": "Recording",
+"file": "kc012.mp3"
+}
+],
+"names": {
+"麺太": "Menta (name)"
+},
+"paragraphs": [
+{
+"text": "やあ、こんにちは！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "ぼくの名前は、ラーメン麺太！",
+"ruby": [
+[
+3,
+5,
+"なまえ"
+],
+[
+11,
+13,
+"めんた"
+]
+],
+"heading": false
+},
+{
+"text": "ラーメンの世界の王子だよ！",
+"ruby": [
+[
+5,
+7,
+"せかい"
+],
+[
+8,
+10,
+"おうじ"
+]
+],
+"heading": false
+},
+{
+"text": "ぼくはお金持ちだから、家にプールがあるんだ。",
+"ruby": [
+[
+4,
+6,
+"かねも"
+],
+[
+11,
+12,
+"いえ"
+]
+],
+"heading": false
+},
+{
+"text": "ラーメンのスープのプールは、とてもおいしいんだ！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "さあ、今日もたくさん泳ごう。",
+"ruby": [
+[
+3,
+5,
+"きょう"
+],
+[
+10,
+11,
+"およ"
+]
+],
+"heading": false
+},
+{
+"text": "ざっぶ～ん！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "今日は塩スープだな。",
+"ruby": [
+[
+0,
+2,
+"きょう"
+],
+[
+3,
+4,
+"しお"
+]
+],
+"heading": false
+},
+{
+"text": "白くてきれいなスープ。",
+"ruby": [
+[
+0,
+1,
+"しろ"
+]
+],
+"heading": false
+},
+{
+"text": "ネギがよく似合う。",
+"ruby": [
+[
+5,
+7,
+"にあ"
+]
+],
+"heading": false
+},
+{
+"text": "白いスープにネギの緑が美しい。",
+"ruby": [
+[
+0,
+1,
+"しろ"
+],
+[
+9,
+10,
+"みどり"
+],
+[
+11,
+12,
+"うつく"
+]
+],
+"heading": false
+},
+{
+"text": "ゴマの香りにうとうとしていると…。",
+"ruby": [
+[
+3,
+4,
+"かお"
+]
+],
+"heading": false
+},
+{
+"text": "ん？なんだ？",
+"ruby": [],
+"heading": false
+},
+{
+"text": "ごぼごぼごぼごぼ！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "わあ～、おぼれる～！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "ぷはあ！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "あ～、びっくりした。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "ん？ここはどこ？？",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おお、これは醤油スープ。",
+"ruby": [
+[
+6,
+8,
+"しょうゆ"
+]
+],
+"heading": false
+},
+{
+"text": "昆布と鰹のすばらしい香り、醤油味のきれいなスープ。",
+"ruby": [
+[
+0,
+2,
+"こんぶ"
+],
+[
+3,
+4,
+"かつお"
+],
+[
+10,
+11,
+"かお"
+],
+[
+13,
+16,
+"しょうゆあじ"
+]
+],
+"heading": false
+},
+{
+"text": "おいしいなあ。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おお！なんて美しく、つやつやのメンマのお嬢さん。",
+"ruby": [
+[
+6,
+7,
+"うつく"
+],
+[
+20,
+21,
+"じょう"
+]
+],
+"heading": false
+},
+{
+"text": "ぼくと一緒に泳ぎませんか？",
+"ruby": [
+[
+3,
+5,
+"いっしょ"
+],
+[
+6,
+7,
+"およ"
+]
+],
+"heading": false
+},
+{
+"text": "ん？なんだ？",
+"ruby": [],
+"heading": false
+},
+{
+"text": "ごぼごぼごぼごぼ！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "わあ～、おぼれる～！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "ぷはあ！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "あ～、びっくりした。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "ん？ここはどこだ？？",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おお、これは豚骨スープ。",
+"ruby": [
+[
+6,
+8,
+"とんこつ"
+]
+],
+"heading": false
+},
+{
+"text": "濃くて、深い味。おいしいなあ。",
+"ruby": [
+[
+0,
+1,
+"こ"
+],
+[
+4,
+5,
+"ふか"
+],
+[
+6,
+7,
+"あじ"
+]
+],
+"heading": false
+},
+{
+"text": "は！白い肌が美しい、卵のお嬢さん。",
+"ruby": [
+[
+2,
+3,
+"しろ"
+],
+[
+4,
+5,
+"はだ"
+],
+[
+6,
+7,
+"うつく"
+],
+[
+10,
+11,
+"たまご"
+],
+[
+13,
+14,
+"じょう"
+]
+],
+"heading": false
+},
+{
+"text": "は！あちらには肉厚のチャーシュー美女！",
+"ruby": [
+[
+7,
+9,
+"にくあつ"
+],
+[
+16,
+18,
+"びじょ"
+]
+],
+"heading": false
+},
+{
+"text": "どちらと一緒に泳ごうかなぁ・・・・・。",
+"ruby": [
+[
+4,
+6,
+"いっしょ"
+],
+[
+7,
+8,
+"およ"
+]
+],
+"heading": false
+},
+{
+"text": "ん？",
+"ruby": [],
+"heading": false
+},
+{
+"text": "ちゅるん！",
+"ruby": [],
+"heading": false
+}
+],
+"chars": 431
+}

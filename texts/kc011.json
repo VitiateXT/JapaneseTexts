@@ -1,0 +1,304 @@
+{
+"id": "kc011",
+"order": 18,
+"title": "ヤドカリにげた",
+"title_en": "The hermit crab ran away",
+"description": "A family looks for a pet. Casual speech.",
+"level": 2,
+"author": "国際交流基金関西国際センター (Japan Foundation, Kansai)",
+"source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
+"license": "CC BY-NC 2.1 JP",
+"audio": [],
+"names": {
+"ヤドリン": "Yadorin (name)"
+},
+"paragraphs": [
+{
+"text": "たかしくんは、ヤドカリをかっています。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "名前はヤドリンです。",
+"ruby": [
+[
+0,
+2,
+"なまえ"
+]
+],
+"heading": false
+},
+{
+"text": "たかしくん「おかあさーん」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おかあさん「はーい」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "たかしくん「ヤドリン、ごはん食べないよ」",
+"ruby": [
+[
+14,
+15,
+"た"
+]
+],
+"heading": false
+},
+{
+"text": "おかあさん「どうしてかしら。しらべてみなさい」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "たかしくん「チーズあげてもいい？」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おかあさん「じゃあ、あげなさい」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "たかしくん「はーい、チーズどこ？」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おかあさん「冷蔵庫よ」",
+"ruby": [
+[
+6,
+9,
+"れいぞうこ"
+]
+],
+"heading": false
+},
+{
+"text": "ヤドリン「ムシャムシャムシャー」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "たかしくん「あっ、やったぁ、食べた」",
+"ruby": [
+[
+14,
+15,
+"た"
+]
+],
+"heading": false
+},
+{
+"text": "つぎの日。",
+"ruby": [
+[
+3,
+4,
+"ひ"
+]
+],
+"heading": false
+},
+{
+"text": "たかしくん「おとうさーん」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おとうさん「はーい」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "たかしくん「ポップコーン食べさせていい？」",
+"ruby": [
+[
+12,
+13,
+"た"
+]
+],
+"heading": false
+},
+{
+"text": "おとうさん「いいよ。でも、食べるかなあ」",
+"ruby": [
+[
+13,
+14,
+"た"
+]
+],
+"heading": false
+},
+{
+"text": "たかしくん「はい、どうぞ」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "ヤドリン「ムシャムシャムシャー」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "つぎの日。",
+"ruby": [
+[
+3,
+4,
+"ひ"
+]
+],
+"heading": false
+},
+{
+"text": "たかしくん「ヤドリンがいないよー」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おとうさん「ヤドリンにげた！」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おかあさん「たいへん！さがさないと！！」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "たかしくん「もし車にひかれたらどうしよう」",
+"ruby": [
+[
+8,
+9,
+"くるま"
+]
+],
+"heading": false
+},
+{
+"text": "ヤドリンは家のまわりにはいません。",
+"ruby": [
+[
+5,
+6,
+"いえ"
+]
+],
+"heading": false
+},
+{
+"text": "どこに行ったのかなあ。",
+"ruby": [
+[
+3,
+4,
+"い"
+]
+],
+"heading": false
+},
+{
+"text": "おとうさん「さぁ、車にのって」",
+"ruby": [
+[
+9,
+10,
+"くるま"
+]
+],
+"heading": false
+},
+{
+"text": "おかあさん「早く早く」",
+"ruby": [
+[
+6,
+7,
+"はや"
+],
+[
+8,
+9,
+"はや"
+]
+],
+"heading": false
+},
+{
+"text": "たかしくん「ヤドリンはどこに行ったのかなあ。もしかしたら、海へ行ったのかもしれない」",
+"ruby": [
+[
+14,
+15,
+"い"
+],
+[
+29,
+30,
+"うみ"
+],
+[
+31,
+32,
+"い"
+]
+],
+"heading": false
+},
+{
+"text": "そのときです。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "はまべにたくさんのヤドカリがいます。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "たかしくん「あっ、ヤドリンがいるよ」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おかあさん「新しい友だちとあそんでいるよ」",
+"ruby": [
+[
+6,
+7,
+"あたら"
+],
+[
+9,
+10,
+"とも"
+]
+],
+"heading": false
+},
+{
+"text": "おとうさん「ヤドリンは友だちがほしかったんだね」",
+"ruby": [
+[
+11,
+12,
+"とも"
+]
+],
+"heading": false
+}
+],
+"chars": 550
+}

@@ -1,0 +1,4 @@
+.gradle/
+build/
+app/generated-assets/
+local.properties

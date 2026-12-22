@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese reader</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f3b73'/><text x='16' y='23' font-size='19' text-anchor='middle' fill='white'>読</text></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/"><span lang="ja">読む</span> Japanese reader</a>
+  <nav><a href="#/" data-nav="library">Texts</a><a href="#/cards" data-nav="cards">Cards <span id="waiting"></span></a></nav>
+</header>
+<main id="main"></main>
+<aside id="panel" aria-label="Lookup" hidden></aside>
+<div id="toast" role="status"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

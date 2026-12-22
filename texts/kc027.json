@@ -1,0 +1,280 @@
+{
+"id": "kc027",
+"order": 17,
+"title": "アインさんアルバイトをする？",
+"title_en": "Does Anh get a part-time job?",
+"description": "Dialogue and phone Japanese.",
+"level": 2,
+"author": "国際交流基金関西国際センター (Japan Foundation, Kansai)",
+"source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
+"license": "CC BY-NC 2.1 JP",
+"audio": [],
+"names": {},
+"paragraphs": [
+{
+"text": "アインさん、どうしたんですか？",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「お金がないんです！」",
+"ruby": [
+[
+2,
+3,
+"かね"
+]
+],
+"heading": false
+},
+{
+"text": "「先週、SENSHUBOYZのコンサートに行きました。",
+"ruby": [
+[
+1,
+3,
+"せんしゅう"
+],
+[
+21,
+22,
+"い"
+]
+],
+"heading": false
+},
+{
+"text": "コンサートのグッズをたくさん買いました」",
+"ruby": [
+[
+14,
+15,
+"か"
+]
+],
+"heading": false
+},
+{
+"text": "そうですか…。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "じゃあ、私と一緒にアルバイトをしませんか？",
+"ruby": [
+[
+4,
+5,
+"わたし"
+],
+[
+6,
+8,
+"いっしょ"
+]
+],
+"heading": false
+},
+{
+"text": "私はファミリーレストランでアルバイトをしています。",
+"ruby": [
+[
+0,
+1,
+"わたし"
+]
+],
+"heading": false
+},
+{
+"text": "「アルバイト…？」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "制服がとてもかわいいんですよ。",
+"ruby": [
+[
+0,
+2,
+"せいふく"
+]
+],
+"heading": false
+},
+{
+"text": "「私、この制服を着たいです！」",
+"ruby": [
+[
+1,
+2,
+"わたし"
+],
+[
+5,
+7,
+"せいふく"
+],
+[
+8,
+9,
+"き"
+]
+],
+"heading": false
+},
+{
+"text": "プルルルル…。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "『はい、ファミリーレストラン「ファウンテン」です』",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「もしもし、そちらのレストランでアルバイトをしたいんですが」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "『そうですか、ありがとうございます。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "レストランでアルバイトをしたことがありますか？』",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「いいえ、ありません」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "『そうですか。では、週に何回働けますか？』",
+"ruby": [
+[
+10,
+11,
+"しゅう"
+],
+[
+12,
+15,
+"なんかいはたら"
+]
+],
+"heading": false
+},
+{
+"text": "「そうですね…。木曜日なら大丈夫です」",
+"ruby": [
+[
+8,
+11,
+"もくようび"
+],
+[
+13,
+16,
+"だいじょうぶ"
+]
+],
+"heading": false
+},
+{
+"text": "『週末はどうですか？』",
+"ruby": [
+[
+1,
+3,
+"しゅうまつ"
+]
+],
+"heading": false
+},
+{
+"text": "「週末はだめです！絶対にだめです！」",
+"ruby": [
+[
+1,
+3,
+"しゅうまつ"
+],
+[
+9,
+11,
+"ぜったい"
+]
+],
+"heading": false
+},
+{
+"text": "『え？あのー…？』",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「週末はよくSENSHUBOYZのライブがあるんです！",
+"ruby": [
+[
+1,
+3,
+"しゅうまつ"
+]
+],
+"heading": false
+},
+{
+"text": "だから、アルバイトはできません！」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "『それでは、けっこうです。お電話ありがとうございました』",
+"ruby": [
+[
+14,
+16,
+"でんわ"
+]
+],
+"heading": false
+},
+{
+"text": "ガチャン。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "プーッ、プーッ、プーッ",
+"ruby": [],
+"heading": false
+},
+{
+"text": "「え？あれ？もしもーし？もしもーし？？」",
+"ruby": [],
+"heading": false
+},
+{
+"text": "…アインさん、他のアルバイトを探しましょう。",
+"ruby": [
+[
+7,
+8,
+"ほか"
+],
+[
+15,
+16,
+"さが"
+]
+],
+"heading": false
+}
+],
+"chars": 488
+}

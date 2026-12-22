@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
+<title>読む Reader</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="view"><main id="main"></main></div>
+<section id="panel" aria-label="Lookup" hidden></section>
+<nav id="tabs">
+  <a href="#/" data-nav="library"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14"/></svg>Read</a>
+  <a href="#/draw" data-nav="draw"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>Draw</a>
+  <a href="#/cards" data-nav="cards"><svg viewBox="0 0 24 24"><path d="M3 8h13v12H3zM7 8V4h14v12h-5"/></svg>Cards<span id="due"></span></a>
+</nav>
+<div id="toast" role="status"></div>
+<div id="setup" hidden></div>
+<script src="strokes.js"></script>
+<script src="ink.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+{
+"id": "kc024",
+"order": 1,
+"title": "はじめまして、私はアインです",
+"title_en": "Nice to meet you, I am Anh",
+"description": "A Vietnamese student introduces herself.",
+"level": 1,
+"author": "国際交流基金関西国際センター (Japan Foundation, Kansai)",
+"source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
+"license": "CC BY-NC 2.1 JP",
+"audio": [
+{
+"title": "Recording",
+"file": "kc024.mp3"
+}
+],
+"names": {},
+"paragraphs": [
+{
+"text": "みなさん、おはようございます。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "私はアインです。",
+"ruby": [
+[
+0,
+1,
+"わたし"
+]
+],
+"heading": false
+},
+{
+"text": "まゆげはまだない。",
+"ruby": [],
+"heading": false
+},
+{
+"text": "毎朝、1時間ぐらいメイクをします。",
+"ruby": [
+[
+0,
+2,
+"まいあさ"
+],
+[
+4,
+6,
+"じかん"
+]
+],
+"heading": false
+},
+{
+"text": "私はベトナム人です。",
+"ruby": [
+[
+0,
+1,
+"わたし"
+],
+[
+6,
+7,
+"じん"
+]
+],
+"heading": false
+},
+{
+"text": "今、日本に留学しています。",
+"ruby": [
+[
+0,
+1,
+"いま"
+],
+[
+2,
+4,
+"にほん"
+],
+[
+5,
+7,
+"りゅうがく"
+]
+],
+"heading": false
+},
+{
+"text": "子どもの頃、はじめて日本のアニメを見ました。",
+"ruby": [
+[
+0,
+1,
+"こ"
+],
+[
+4,
+5,
+"ころ"
+],
+[
+10,
+12,
+"にほん"
+],
+[
+17,
+18,
+"み"
+]
+],
+"heading": false
+},
+{
+"text": "おもしろい！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "高校生の時から、日本語を勉強しています。",
+"ruby": [
+[
+0,
+3,
+"こうこうせい"
+],
+[
+4,
+5,
+"とき"
+],
+[
+8,
+11,
+"にほんご"
+],
+[
+12,
+14,
+"べんきょう"
+]
+],
+"heading": false
+},
+{
+"text": "日本の生活は楽しいです。",
+"ruby": [
+[
+0,
+2,
+"にほん"
+],
+[
+3,
+5,
+"せいかつ"
+],
+[
+6,
+7,
+"たの"
+]
+],
+"heading": false
+},
+{
+"text": "大学の授業はちょっと大変です。",
+"ruby": [
+[
+0,
+2,
+"だいがく"
+],
+[
+3,
+5,
+"じゅぎょう"
+],
+[
+10,
+12,
+"たいへん"
+]
+],
+"heading": false
+},
+{
+"text": "私には好きなアイドルがいます。",
+"ruby": [
+[
+0,
+1,
+"わたし"
+],
+[
+3,
+4,
+"す"
+]
+],
+"heading": false
+},
+{
+"text": "それは…",
+"ruby": [],
+"heading": false
+},
+{
+"text": "来週の日曜日、日本の友だちとSENSHUBOYZのコンサートに行きます。",
+"ruby": [
+[
+0,
+2,
+"らいしゅう"
+],
+[
+3,
+6,
+"にちようび"
+],
+[
+7,
+9,
+"にほん"
+],
+[
+10,
+11,
+"とも"
+],
+[
+31,
+32,
+"い"
+]
+],
+"heading": false
+},
+{
+"text": "楽しみです！",
+"ruby": [
+[
+0,
+1,
+"たの"
+]
+],
+"heading": false
+},
+{
+"text": "きれいになります！",
+"ruby": [],
+"heading": false
+},
+{
+"text": "おやすみなさい！",
+"ruby": [],
+"heading": false
+}
+],
+"chars": 225
+}
