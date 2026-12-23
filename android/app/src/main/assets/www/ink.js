@@ -8,8 +8,11 @@ const Ink = (() => {
   // Once a pen has been used, touches on the pad are the resting hand, unless finger drawing is switched on.
   const finger = () => localStorage.getItem("finger") === "1" || localStorage.getItem("pen") !== "1";
 
-  /** A square canvas. onStroke(points in the 109 box) is called after each stroke. */
-  function pad(onStroke) {
+  // Kanji only, or everything there are strokes for (kana too).
+  const writable = (all, c, kanjiOnly) => !!all[c] && (!kanjiOnly || /\p{Script=Han}/u.test(c));
+
+  /** A square canvas. onStroke(points in the 109 box) is called after each stroke, onStart before it. */
+  function pad(onStroke, onStart) {
     const box = document.createElement("div"), cv = document.createElement("canvas");
     box.className = "pad"; box.append(cv);
     const g = cv.getContext("2d", { desynchronized: true });
@@ -30,10 +33,11 @@ const Ink = (() => {
       if (pen) { lastPen = Date.now(); if (localStorage.getItem("pen") !== "1") { localStorage.setItem("pen", "1"); dispatchEvent(new Event("pen-found")); } }
       if (!pen && !finger()) { if (Date.now() - lastPen > 8000) dispatchEvent(new Event("finger-ignored")); return; }
       if (id !== null) { if (!pen || last?.pen) return; api.redraw?.(); } // the pen takes over from a palm
-      size(); id = e.pointerId; cv.setPointerCapture(id); pts = [at(e)]; last = { pen };
+      size(); onStart?.(); id = e.pointerId; cv.setPointerCapture(id); pts = [at(e)]; last = { pen };
       segment(pts[0], pts[0], pen); e.preventDefault();
     });
     cv.addEventListener("pointermove", e => {
+      if (e.pointerType === "pen") lastPen = Date.now(); // hovering counts too
       if (e.pointerId !== id) return;
       const all = e.getCoalescedEvents?.() ?? [];
       for (const c of all.length ? all : [e]) {
@@ -74,6 +78,17 @@ const Ink = (() => {
 
   const svg = cls => { const s = document.createElementNS(SVG, "svg"); s.setAttribute("viewBox", `0 0 ${BOX} ${BOX}`); s.setAttribute("class", cls); return s; };
   const path = (d, cls) => { const p = document.createElementNS(SVG, "path"); p.setAttribute("d", d); if (cls) p.setAttribute("class", cls); return p; };
+  /** The stroke numbers, each just before the point where its stroke starts, turned aside if another number is there. */
+  function numbers(strokes) {
+    const taken = [];
+    return strokes.map((p, i) => {
+      const x = p[0] / 2, y = p[1] / 2, a = Math.atan2(y - p[5] / 2, x - p[4] / 2);
+      const spots = [0, 0.8, -0.8, 1.6, -1.6].map(turn => [Math.max(4, Math.min(BOX - 4, x + Math.cos(a + turn) * 6)), Math.max(4, Math.min(BOX - 4, y + Math.sin(a + turn) * 6))]);
+      const spot = spots.find(q => taken.every(t => Math.abs(t[0] - q[0]) > 7 || Math.abs(t[1] - q[1]) > 5.5)) ?? spots[0], t = document.createElementNS(SVG, "text");
+      taken.push(spot); t.setAttribute("x", spot[0]); t.setAttribute("y", spot[1] + 2.4); t.textContent = i + 1;
+      return t;
+    });
+  }
   function animate(p, ms = 450) {
     const len = p.getTotalLength();
     return p.animate([{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }], { duration: ms, easing: "ease-in-out" }).finished;
@@ -81,24 +96,50 @@ const Ink = (() => {
 
   /**
    * Write a word one character at a time. Each stroke is compared with the correct one.
-   * options.guide shows the character in grey. onDone({mistakes, strokes}) is called at the end.
+   * options.guide shows the character in grey with numbered strokes. options.train first plays the strokes
+   * and lets you tap a character to go to it. options.kanjiOnly skips the kana.
+   * onDone({mistakes, strokes}) is called at the end; elements it returns take the place of the buttons.
    */
-  async function writer(word, { guide = false, onDone } = {}) {
+  async function writer(word, { guide = false, train = false, kanjiOnly = false, onDone } = {}) {
     const all = await load(), chars = [...word], el = document.createElement("div"), row = document.createElement("div"), msg = document.createElement("p");
     row.className = "chars"; msg.className = "soft small"; msg.style.cssText = "text-align:center;min-height:22px";
-    let at = -1, n = 0, misses = 0, mistakes = 0, total = 0, run = 0, busy = false, finished = false;
-    const p = pad(stroke), under = svg("guide"), done = svg("done"), over = svg("");
+    let at = -1, n = 0, misses = 0, mistakes = 0, total = 0, run = 0, busy = false, finished = false, playing = false;
+    const p = pad(stroke, () => { if (playing) { run++; playing = false; over.replaceChildren(); count(); } }), under = svg("guide"), done = svg("done"), over = svg("");
     p.el.prepend(under, done); p.el.append(over); p.redraw = p.clear;
-    const cur = () => all[chars[at]];
-    const slots = chars.map(c => { const s = document.createElement("span"); s.textContent = all[c] && !guide ? "\u3000" : c; row.append(s); return s; });
-    function show() { under.replaceChildren(...(guide && cur() ? cur().d.map(d => path(d)) : [])); }
+    const can = c => writable(all, c, kanjiOnly), cur = () => can(chars[at]) ? all[chars[at]] : null;
+    const label = c => can(c) && !guide ? "\u3000" : c;
+    const slots = chars.map((c, i) => {
+      const s = document.createElement(train && can(c) ? "button" : "span");
+      s.textContent = label(c); s.classList.toggle("kana", !can(c)); row.append(s);
+      if (train && can(c)) { s.type = "button"; s.addEventListener("click", () => go(i)); }
+      return s;
+    });
+    row.hidden = train && chars.length === 1;
+    function show() { under.replaceChildren(...(guide && cur() ? [...cur().d.map(d => path(d)), ...numbers(cur().p)] : [])); }
+    const count = () => { msg.textContent = `Stroke ${n + 1} of ${cur().d.length}`; };
+    /** Draw all strokes in order. Starting to write stops it. */
+    async function play() {
+      const mine = ++run, d = cur().d, ms = Math.max(180, Math.min(400, 4800 / d.length));
+      playing = true; over.replaceChildren(); msg.textContent = "Watch, or start writing.";
+      for (const x of d) { const q = path(x, "hint"); over.append(q); try { await animate(q, ms); } catch { return; } if (mine !== run || !el.isConnected) return; }
+      await new Promise(r => setTimeout(r, 600));
+      if (mine === run) { playing = false; over.replaceChildren(); count(); }
+    }
+    /** Go to one character. */
+    function go(i) { run++; n = 0; busy = finished = playing = false; slots.forEach(s => s.classList.remove("now")); p.clear(); at = i - 1; next(); }
     function next() {
-      if (at >= 0) { slots[at].textContent = chars[at]; slots[at].classList.remove("now"); }
+      if (at >= 0 && n) { slots[at].textContent = chars[at]; slots[at].classList.remove("now"); }
       do at++; while (at < chars.length && !cur());
       n = misses = 0;
-      if (at >= chars.length) { finished = true; msg.textContent = ""; onDone?.({ mistakes, strokes: total }); return; }
-      slots[at].classList.add("now"); done.replaceChildren(); over.replaceChildren(); show();
-      msg.textContent = `Stroke 1 of ${cur().d.length}`;
+      if (at >= chars.length) {
+        finished = true; msg.textContent = "";
+        const instead = onDone?.({ mistakes, strokes: total });
+        if (instead) { tools.hidden = true; end.replaceChildren(...instead); }
+        return;
+      }
+      tools.hidden = false; end.replaceChildren();
+      slots[at].classList.add("now"); done.replaceChildren(); over.replaceChildren(); show(); count();
+      if (train && guide) { const mine = run; requestAnimationFrame(() => { if (mine === run) play(); }); }
     }
     function hint(i = n) { const q = path(cur().d[i], "hint"); over.replaceChildren(q); animate(q).then(() => setTimeout(() => q.remove(), 500), () => {}); }
     function stroke(pts) {
@@ -107,7 +148,7 @@ const Ink = (() => {
       const c = cur(), want = c.d[n], r = Strokes.check(pts, c.p[n]);
       if (r === "ok") {
         done.append(path(want)); over.replaceChildren(); n++; total++; misses = 0;
-        if (n < c.d.length) msg.textContent = `Stroke ${n + 1} of ${c.d.length}`;
+        if (n < c.d.length) count();
         else { busy = true; const mine = run; msg.textContent = chars[at]; setTimeout(() => { if (mine !== run) return; busy = false; next(); }, 550); }
         return;
       }
@@ -118,18 +159,19 @@ const Ink = (() => {
       if (misses > 1) hint();
     }
     const btn = (label, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", f); return b; };
-    const tools = document.createElement("div"); tools.className = "row"; tools.style.justifyContent = "center";
+    const tools = document.createElement("div"), end = document.createElement("div"); tools.className = "row"; tools.style.justifyContent = "center";
     tools.append(btn("Hint", () => { if (busy || finished) return; mistakes++; slots[at].classList.add("bad"); hint(); }),
-      btn("Show me", async () => {
+      btn("Show me", () => {
         if (busy || finished) return;
-        busy = true; const mine = run; mistakes++; slots[at].classList.add("bad"); over.replaceChildren(); done.replaceChildren();
-        for (const d of cur().d) { const q = path(d, "hint"); over.append(q); try { await animate(q, 380); } catch { break; } if (mine !== run || !el.isConnected) return; }
-        setTimeout(() => { if (mine !== run) return; over.replaceChildren(); n = 0; busy = false; msg.textContent = "Now you, from the first stroke."; }, 700);
+        mistakes++; slots[at].classList.add("bad"); done.replaceChildren(); n = 0; play();
       }),
-      btn("Start over", () => { run++; busy = finished = false; at = -1; mistakes = total = 0; slots.forEach((s, i) => { s.className = ""; s.textContent = all[chars[i]] && !guide ? "\u3000" : chars[i]; }); next(); }));
-    el.append(row, p.el, msg, tools); next();
+      btn("Start over", () => { mistakes = total = 0; slots.forEach((s, i) => { s.classList.remove("bad"); s.textContent = label(chars[i]); }); go(0); }));
+    el.append(row, p.el, msg, tools, end); next();
+    /** Go to this character, if it is part of the word. */
+    el.pick = c => { const i = chars.indexOf(c); if (i < 0 || !can(c)) return false; go(i); return true; };
     return el;
   }
 
-  return { recogniser, writer, preload: () => setTimeout(load, 1500), finger, canWrite: async word => { const all = await load(); return [...word].some(c => all[c]); } };
+  return { recogniser, writer, preload: () => setTimeout(load, 1500), finger, penNear: () => Date.now() - lastPen < 700,
+    canWrite: async (word, kanjiOnly) => { const all = await load(); return [...word].some(c => writable(all, c, kanjiOnly)); } };
 })();

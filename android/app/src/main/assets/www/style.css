@@ -6,8 +6,8 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
-#view{flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);user-select:none;-webkit-user-select:none}
+#view{grid-area:1/1;overflow-y:auto;overscroll-behavior:contain;min-height:0}
 a{color:var(--link)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 15px;min-height:44px}
@@ -24,7 +24,7 @@ h1{font-size:27px;line-height:1.2;margin:0 0 4px}h2{font-size:20px;margin:0}
 p{margin:6px 0}
 main{padding:18px 16px 40px;max-width:900px;margin:auto}
 
-#tabs{display:flex;background:var(--top);flex:none}
+#tabs{grid-area:2/1;display:flex;background:var(--top)}
 #tabs a{flex:1;color:#ffffffc4;text-decoration:none;font-size:13px;text-align:center;padding:7px 0 6px;position:relative}
 #tabs a.on{color:#fff;background:#ffffff24}
 #tabs svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linejoin:round}
@@ -59,7 +59,10 @@ rt{font-size:12px;color:var(--soft)}
 .nogloss .w.near .g{display:block;position:absolute;bottom:100%;z-index:3;width:max-content;background:var(--ink);color:var(--bg);padding:4px 10px;border-radius:8px;font-size:15px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
 
-#panel{flex:none;height:56%;display:flex;flex-direction:column;background:var(--bg);border-top:3px solid light-dark(#1f3b73,#4a6cb0);box-shadow:0 -6px 22px #0002}
+/* The panel covers the text instead of making room, so the text stays where it is. */
+#panel{grid-area:1/1;align-self:end;z-index:4;height:56%;display:flex;flex-direction:column;background:var(--bg);border-top:3px solid light-dark(#1f3b73,#4a6cb0);box-shadow:0 -6px 22px #0002}
+#panel.tall{height:86%}
+body:not(.study):has(#panel:not([hidden])) main{padding-bottom:75vh}
 #panel>.head{display:flex;align-items:flex-end;gap:10px;padding:6px 8px 2px 16px}#panel>.head .word{flex:1;font-size:31px;line-height:1.65;margin:0;overflow-x:auto;white-space:nowrap}
 #panel>.scroll{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 30px;flex:1}
 .note{background:var(--field);border-radius:10px;padding:9px 13px;margin:8px 0}
@@ -78,6 +81,8 @@ dl{display:grid;grid-template-columns:64px 1fr;gap:3px 10px;margin:8px 0}dt{colo
   linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,light-dark(#fffdf8,#191e2c);overflow:hidden}
 .pad canvas,.pad svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pad svg{pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:5}
+.pad .guide text{fill:var(--link);stroke:none;font:600 7px system-ui,sans-serif;text-anchor:middle}
+#panel .pad{width:min(100%,38vh,440px);margin:4px auto}.trainer{min-height:calc(38vh + 80px)}.trainer .chars{margin:0}.trainer p{margin:3px 0}
 .pad .guide path{stroke:light-dark(#d5dbe8,#3a435c)}.pad .done path{stroke:var(--ink)}
 .pad .hint{stroke:var(--link);stroke-width:6}.pad .miss{stroke:var(--hot);animation:fade .7s forwards}
 @keyframes fade{to{opacity:0}}
@@ -85,6 +90,8 @@ dl{display:grid;grid-template-columns:64px 1fr;gap:3px 10px;margin:8px 0}dt{colo
 .guess button{font-size:30px;line-height:1;padding:8px 12px;min-width:56px;flex:none;min-height:56px}
 .chars{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
 .chars span{font-size:26px;line-height:1.35;min-width:40px;text-align:center;border-bottom:3px solid var(--line)}
+.chars button{border:0;border-bottom:3px solid var(--line);border-radius:0;background:none;padding:0 4px;font-size:26px;line-height:1.35;min-width:44px;min-height:40px}
+.chars .kana{border-color:transparent;color:var(--soft);min-width:0}
 .chars .now{border-color:var(--link)}.chars .bad{color:var(--hot)}
 
 .go{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
@@ -110,15 +117,14 @@ body.study main{height:100%;padding:0;max-width:760px}
 #setup progress{width:240px;margin:auto}
 
 @media(min-width:760px) and (orientation:landscape){
-  body:has(#panel:not([hidden])) #view{margin-right:44vw}#panel{position:fixed;right:0;top:0;bottom:62px;height:auto;width:44vw;border-top:0;border-left:3px solid var(--top)}
+  #panel,#panel.tall{justify-self:end;height:100%;width:44vw;border-top:0;border-left:3px solid var(--top)}
   .pad{width:min(100%,58vh)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* phone held sideways: slim tabs, and the pad beside its controls */
 @media(orientation:landscape) and (max-height:520px){
   #tabs a{padding:3px 0;display:flex;justify-content:center;align-items:center;gap:8px;min-height:36px}#tabs svg{margin:0}#due:not(:empty){position:static}
-  body #panel{bottom:36px}
   .pad{width:min(100%,calc(100vh - 110px))}
-  #panel .pad,#study .pad{width:calc(100vh - 205px);margin:2px auto}
+  #panel .pad,#study .pad{width:calc(100vh - 205px);margin:2px auto}.trainer{min-height:0}
   #panel .chars,#study .chars{margin:0}
   .drawing{display:grid;grid-template-columns:auto 1fr;gap:0 18px;align-items:start;max-width:none;padding-top:8px}
   .drawing .pad{grid-area:1/1/4/2;width:calc(100vh - 80px);margin:0}

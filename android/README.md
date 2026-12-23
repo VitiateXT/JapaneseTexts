@@ -21,7 +21,10 @@ The first start unpacks the dictionaries (about 290 MB). Installing a newer vers
   Drag across several words to look them up together. A finger scrolls as usual.
 - **Draw:** write a kanji or kana, pick it from the suggestions, and add more characters to build a word.
   Stroke order does not matter much here.
-- **Practise writing** (at each kanji and on each card): every stroke is checked for shape, direction and order.
+- **Write what you look up:** a word with kanji opens with its strokes, numbered and played in order. Write over
+  them straight away, or tap another kanji of the word to go to it. The Jisho entries are below the pad.
+- **Practise writing** (at each kanji and on each card) works the same way. Every stroke is checked for shape,
+  direction and order.
 - After you first use the pen, the pad ignores your hand and fingers. “Draw with finger” turns them on again.
 
 ## Flashcards

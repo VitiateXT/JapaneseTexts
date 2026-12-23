@@ -149,23 +149,22 @@ async function reader(id, page) {
 // ---------------------------------------------------------------- lookup panel
 let ticket = 0;
 function closePanel() { panel.hidden = true; panel.replaceChildren(); document.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel")); ticket++; }
-function openPanel(word, ...kids) {
-  panel.hidden = false;
+function openPanel(word, ...kids) { // it lies on top of the text, so the text never moves
+  panel.hidden = false; panel.className = "";
   panel.replaceChildren(h("div.head", {}, ja("div.word", word), speaker(typeof word === "string" ? word : [...word].map(x => typeof x === "string" ? x : x.firstChild.textContent).join("")), btn("Close", closePanel)), h("div.scroll", {}, ...kids));
 }
 function openPiece(el) {
   const p = el.piece, id = current.id, word = `${p.lemma}|${p.lemmaKana}|${p.pos}`, input = h("input", { id: "gloss", value: p.gloss, maxLength: 80 });
   document.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel")); el.classList.add("sel");
   const save = async value => { await api("/api/gloss", "POST", { text: id, word, gloss: value }); closePanel(); await reader(id); toast(value ? "Changed everywhere in this text." : "Back to the automatic translation."); };
-  openPanel(furigana(p.furi), p.lemma !== p.s && h("div", {}, "Dictionary form: ", ja("b", p.lemma), p.lemmaKana !== p.lemma && ja("span.soft", ` (${p.lemmaKana})`)),
-    p.note && h("div.note", {}, p.note), h("div.soft", {}, "Word for word: ", h("b", { style: "color:var(--ink)" }, p.gloss || "—")),
-    results(p.lemma, p.lemmaKana, { sentence: el.sentence, surface: p }),
+  const strokes = kanjiTrainer(p.s);
+  openPanel(furigana(p.furi), h("div.soft", {}, h("b", { style: "color:var(--ink)" }, p.gloss || "—"), p.lemma !== p.s && [" · from ", ja("b", p.lemma), p.lemmaKana !== p.lemma && ja("span", ` (${p.lemmaKana})`)]),
+    strokes, p.note && h("div.note", {}, p.note), results(p.lemma, p.lemmaKana, { sentence: el.sentence, surface: p, strokes }),
     h("div.section", {}, h("label.cap", { htmlFor: "gloss" }, "Change the word-for-word translation"),
       h("form.line", { onsubmit: e => { e.preventDefault(); save(input.value.trim()).catch(fail); } }, input, h("button", { type: "submit" }, "Change"), p.own && btn("Reset", () => save("").catch(fail)))));
-  // keep the tapped word visible above the panel
-  requestAnimationFrame(() => { const r = el.getBoundingClientRect(), v = view.getBoundingClientRect(); if (r.bottom > v.bottom - 6 || r.top < v.top + 60) view.scrollTop += r.top - v.top - v.height * 0.45; });
+  panel.classList.toggle("tall", !!strokes);
 }
-function openLookup(q, keep) { if (!keep) document.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel")); openPanel(q, results(q, "", {})); }
+function openLookup(q, keep) { if (!keep) document.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel")); const strokes = kanjiTrainer(q); openPanel(q, strokes, results(q, "", { strokes })); panel.classList.toggle("tall", !!strokes); }
 function results(q, reading, ctx) {
   const mine = ++ticket, box = h("div", { id: "results" }, h("p.soft", {}, "Looking up on Jisho…"));
   api(`/api/lookup?q=${encodeURIComponent(q)}&reading=${encodeURIComponent(reading)}`).then(r => {
@@ -194,21 +193,29 @@ function kanji(k, ctx) {
   const on = k.on.join("、"), kun = k.kun.join("、");
   const box = h("section.kan", {}, h("div.hd", {}, ja("span.ch", k.ch), h("div.grow", {}, k.meanings.join(", "))),
     h("dl", {}, kun && [h("dt", {}, "Kun"), ja("dd", kun)], on && [h("dt", {}, "On"), ja("dd", on)], h("dt", {}, "Strokes"), h("dd", {}, String(k.strokes))),
-    h("div.row", {}, btn("Practise writing", () => practise(k.ch)), btn("Add card", () => cardForm(box, { kind: "kanji", word: k.ch, reading: [on && "On: " + on, kun && "Kun: " + kun].filter(Boolean).join("\n"), meaning: k.meanings.join(", ") }, ctx)), link(k.ch, true, "Jisho")));
+    h("div.row", {}, btn("Practise writing", () => { if (ctx.strokes?.pick(k.ch)) $(".scroll", panel).scrollTop = 0; else practise(k.ch); }), btn("Add card", () => cardForm(box, { kind: "kanji", word: k.ch, reading: [on && "On: " + on, kun && "Kun: " + kun].filter(Boolean).join("\n"), meaning: k.meanings.join(", ") }, ctx)), link(k.ch, true, "Jisho")));
   return box;
 }
-async function practise(word) {
-  let guide = true;
-  const holder = h("div"), end = h("div", { style: "text-align:center" });
-  const start = async () => { end.replaceChildren(); holder.replaceChildren(await Ink.writer(word, { guide, onDone: r => {
-    end.replaceChildren(h("p", {}, r.mistakes ? `Finished with ${r.mistakes} ${r.mistakes === 1 ? "slip" : "slips"}.` : "Written perfectly."),
-      h("div.row", { style: "justify-content:center" }, btn("Once more", start), btn(guide ? "Now from memory" : "With the outline", () => { guide = !guide; start(); }, ".main")));
-    end.scrollIntoView({ block: "nearest" });
-  } })); };
-  holder.append(h("p.soft", {}, "Loading the strokes…"));
-  openPanel(word, holder, end); panel.style.height = "82%"; await start();
+/** Shows how a word is written and checks your strokes. */
+function trainer(word, kanjiOnly) {
+  const holder = h("div.trainer"); let guide = true, writer = null;
+  const start = async () => {
+    if (!await Ink.canWrite(word, kanjiOnly)) return holder.replaceChildren(h("p.soft.small", {}, "There is no stroke data for this."));
+    writer = await Ink.writer(word, { guide, train: true, kanjiOnly, onDone: r => [h("div.row", { style: "justify-content:center" },
+      h("span.small", {}, r.mistakes ? `${r.mistakes} ${r.mistakes === 1 ? "slip" : "slips"}` : "Perfect"), btn("Once more", start), btn(guide ? "From memory" : "With the outline", () => { guide = !guide; start(); }, ".main"))] });
+    holder.replaceChildren(writer);
+  };
+  holder.pick = c => !!writer?.pick(c);
+  start().catch(fail);
+  return holder;
 }
-new MutationObserver(() => { if (panel.hidden) panel.style.height = ""; }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+const kanjiTrainer = word => /\p{Script=Han}/u.test(word) && trainer(word, true);
+function practise(word) { openPanel(word, trainer(word)); panel.classList.add("tall"); }
+{ // a hand resting below the pad must not scroll the panel while the pen is writing
+  let resting = false;
+  panel.addEventListener("pointerdown", e => { resting = e.pointerType !== "pen" && Ink.penNear(); }, true);
+  panel.addEventListener("touchmove", e => { if (resting && e.cancelable) e.preventDefault(); }, { passive: false });
+}
 
 function cardForm(box, c, ctx = {}, done) {
   $(".form", box.parentElement || box)?.remove();
