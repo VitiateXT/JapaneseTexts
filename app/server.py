@@ -19,6 +19,7 @@ import store  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXTS = os.path.join(ROOT, "texts")
+TRANSLATIONS = os.path.join(ROOT, "translations")
 PORT = int(os.environ.get("PORT", "5177"))
 PAGE_CHARS = 1100
 MAX_TEXT = 2_000_000
@@ -78,6 +79,15 @@ def load(text_id):
     return _cache[text_id][1]
 
 
+def translations(text_id):
+    """For each paragraph the English of each sentence (null where there is nothing to translate). Texts the user added have none."""
+    path = os.path.join(TRANSLATIONS, text_id + ".json")
+    if text_id.startswith("own-") or not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def pages(text):
     out, cur, size = [], [], 0
     for p in text["paragraphs"]:
@@ -115,8 +125,10 @@ def text(text_id):
     ps = pages(t)
     n = min(max(request.args.get("page", 0, type=int), 0), len(ps) - 1)
     own = {r["word"]: r["gloss"] for r in db().execute("SELECT word, gloss FROM gloss WHERE text_id=?", (text_id,))}
+    english = translations(text_id)
+    before = sum(len(p) for p in ps[:n])
     paragraphs = []
-    for p in ps[n]:
+    for i, p in enumerate(ps[n], before):
         pieces = analyze.analyse(p["text"], p.get("ruby", ()), t.get("names"), t.get("phrases"))
         for x in pieces:
             x.pop("entry", None)
@@ -124,9 +136,13 @@ def text(text_id):
                 key = f"{x['lemma']}|{x['lemmaKana']}|{x['pos']}"
                 if key in own:
                     x["gloss"], x["own"] = own[key], True
-        paragraphs.append({"heading": p.get("heading", False), "sentences": analyze.sentences(pieces)})
+        out = {"heading": p.get("heading", False), "sentences": analyze.sentences(pieces)}
+        # One translation per sentence, or none at all: a shifted translation would mislead.
+        if english and i < len(english) and len(english[i] or ()) == len(out["sentences"]):
+            out["english"] = english[i]
+        paragraphs.append(out)
     meta = {k: v for k, v in t.items() if k not in ("paragraphs", "names", "phrases")}
-    return jsonify(meta | {"page": n, "pages": len(ps), "paragraphs": paragraphs})
+    return jsonify(meta | {"page": n, "pages": len(ps), "paragraphs": paragraphs, "translated": english is not None})
 
 
 @app.post("/api/texts")

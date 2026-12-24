@@ -13,7 +13,8 @@ Another port: `PORT=6000 ./start.sh`.
    word order. Click a piece for its Jisho entry and its kanji. If the automatic translation is wrong for
    the story, change it in the panel; the change applies to that word in the whole text.
 2. **Listen actively.** Play the recording and follow the word-for-word line. Slow it down if needed.
-   Repeat until you understand it without looking at the translation.
+   Repeat until you understand it without looking at the translation. Tick “Translation” to see each whole sentence
+   in English below it (not for texts you added yourself).
 3. **Listen passively.** Tick “Repeat” and let it run in the background while you do something else.
 4. **Use it.** Turn off “Word-for-word”, then “Furigana”, and read aloud.
 
@@ -29,7 +30,7 @@ Click “Add to Anki” next to a word or a kanji, adjust the card, and add it.
 
 ## Where things are
 
-- `translations/`: the English of every sentence, one list per paragraph, shown by the Android app. Levels 1 to 3 were
+- `translations/`: the English of every sentence, one list per paragraph, shown when “Translation” is ticked. Levels 1 to 3 were
   translated by Claude, levels 4 and 5 by a local language model, so expect some mistakes there.
 - `texts/`: one JSON file per text. `names` explains names, `phrases` corrects the reading or meaning of words in that text. `audio/`: recordings.
 - `data/user.db`: your cards, changed translations and cached Jisho answers. Back this up.

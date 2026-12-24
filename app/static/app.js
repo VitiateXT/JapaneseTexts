@@ -133,15 +133,15 @@ async function reader(id, page) {
     h("span.soft", {}, `Page ${t.page + 1} of ${t.pages}`),
     h("button", { type: "button", disabled: t.page + 1 >= t.pages, onclick: () => go(t.page + 1) }, "Next →"));
   const body = h("article", { id: "body" }, t.paragraphs.map(p => h("div.para" + (p.heading ? ".head" : ""), {},
-    p.sentences.map(s => h("div.sent", {}, voice && s.some(x => x.furi) && h("button.say", { type: "button", title: "Read this sentence aloud", onclick: () => say(sentenceText(s)) }, "Say"),
-      s.map(x => piece(x, s)))))), pager("div.foot"));
+    p.sentences.map((s, i) => [h("div.sent", {}, voice && s.some(x => x.furi) && h("button.say", { type: "button", title: "Read this sentence aloud", onclick: () => say(sentenceText(s)) }, "Say"),
+      s.map(x => piece(x, s))), p.english?.[i] && h("div.english", {}, p.english[i])]))), pager("div.foot"));
   if (same) { // keep the recording playing while turning pages
     $("#body").replaceWith(body); $(".bar .pager").replaceWith(pager("div.pager"));
     $(".bar").scrollIntoView();
   } else {
     main.replaceChildren(ja("h1", t.title), h("p.soft", { style: "margin:0" }, [t.title_en, t.author].filter(Boolean).join(" · "),
       t.source && [" · ", h("a", { href: t.source, target: "_blank", rel: "noreferrer noopener" }, "source")], t.license && ` · ${t.license}`),
-      h("div.bar", {}, player(t), toggle("furi", "Furigana", true), toggle("gloss", "Word-for-word", true),
+      h("div.bar", {}, player(t), toggle("furi", "Furigana", true), toggle("gloss", "Word-for-word", true), t.translated && toggle("english", "Translation", false),
         id.startsWith("own-") && h("button.plain", { type: "button", onclick: async () => {
           if (confirm(`Delete “${t.title}”? This cannot be undone.`)) { await api("/api/texts/" + id, "DELETE"); location.hash = "#/"; } } }, "Delete text"),
         pager("div.pager")), body);

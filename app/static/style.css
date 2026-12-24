@@ -56,6 +56,7 @@ summary{cursor:pointer;color:var(--link)}
 .p{font-size:27px;line-height:1.9;font-family:var(--ja)}.sp{width:14px}
 .p,.w .ja{align-self:flex-start}
 .sent{align-items:flex-start}
+.english{font-size:17px;font-weight:400;line-height:1.4;max-width:75ch;margin:0 0 18px 5px;padding-left:10px;border-left:3px solid var(--line)}.noenglish .english{display:none}
 .nofuri rt{visibility:hidden}.nogloss .w{position:relative;margin-left:0;padding-inline:2px;border:0}.nogloss .sent{row-gap:4px}
 .nogloss .w .g{display:none}.nogloss .w:hover .g{display:block;position:absolute;top:100%;z-index:1;width:max-content;background:var(--ink);color:var(--bg);padding:3px 9px;border-radius:7px}
 .foot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:30px}
