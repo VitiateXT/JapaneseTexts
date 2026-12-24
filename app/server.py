@@ -104,7 +104,7 @@ def texts():
     out = []
     for path in glob.glob(os.path.join(TEXTS, "*.json")):
         t = load(os.path.basename(path)[:-5])
-        meta = {k: v for k, v in t.items() if k not in ("paragraphs", "names")}
+        meta = {k: v for k, v in t.items() if k not in ("paragraphs", "names", "phrases")}
         out.append(meta | {"pages": len(pages(t))})
     return jsonify(sorted(out, key=lambda t: t["order"]))
 
@@ -117,7 +117,7 @@ def text(text_id):
     own = {r["word"]: r["gloss"] for r in db().execute("SELECT word, gloss FROM gloss WHERE text_id=?", (text_id,))}
     paragraphs = []
     for p in ps[n]:
-        pieces = analyze.analyse(p["text"], p.get("ruby", ()), t.get("names"))
+        pieces = analyze.analyse(p["text"], p.get("ruby", ()), t.get("names"), t.get("phrases"))
         for x in pieces:
             x.pop("entry", None)
             if own and "lemma" in x:
@@ -125,7 +125,7 @@ def text(text_id):
                 if key in own:
                     x["gloss"], x["own"] = own[key], True
         paragraphs.append({"heading": p.get("heading", False), "sentences": analyze.sentences(pieces)})
-    meta = {k: v for k, v in t.items() if k not in ("paragraphs", "names")}
+    meta = {k: v for k, v in t.items() if k not in ("paragraphs", "names", "phrases")}
     return jsonify(meta | {"page": n, "pages": len(ps), "paragraphs": paragraphs})
 
 

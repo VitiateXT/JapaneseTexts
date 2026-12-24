@@ -9,6 +9,52 @@
 "source": "https://www.aozora.gr.jp/cards/000329/card3390.html",
 "license": "Public domain in Japan (Aozora Bunko)",
 "audio": [],
+"names": {
+"浦島太郎": "Urashima Taro (name)",
+"浦島": "Urashima (name)"
+},
+"phrases": {
+"{たい}や": [
+"たい",
+"名詞",
+"sea-bream"
+],
+"{はいけん}いたし": [
+"はいけん",
+"名詞",
+"seeing (humble)"
+],
+"うの花": [
+"うのはな",
+"名詞",
+"deutzia-flower"
+],
+"もういちど": [
+"もういちど",
+"副詞",
+"once-more"
+],
+"いつのまにか": [
+"いつのまにか",
+"副詞",
+"before-one-knows-it"
+],
+"まもなく": [
+"まもなく",
+"副詞",
+"soon"
+],
+"たこ": [
+"たこ",
+"名詞",
+"octopus"
+],
+"黄ぎく": [
+"きぎく",
+"名詞",
+"yellow-chrysanthemum"
+]
+},
 "paragraphs": [
 {
 "text": "一",

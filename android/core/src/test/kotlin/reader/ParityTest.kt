@@ -31,7 +31,7 @@ class ParityTest {
             val o = JSONObject(l)
             val ruby = o.getJSONArray("ruby").let { r -> List(r.length()) { r.getJSONArray(it).let { x -> Analyzer.Ruby(x.getInt(0), x.getInt(1), x.getString(2)) } } }
             val names = o.getJSONObject("names").let { n -> n.keys().asSequence().associateWith { n.getString(it) } }
-            val got = a.analyse(o.getString("text"), ruby, names)
+            val got = a.analyse(o.getString("text"), ruby, names, Analyzer.phraseMap(o.getJSONObject("phrases")))
             val want = o.getJSONArray("out")
             paragraphs++; pieces += want.length()
             if (!JSONArray(got).similar(want)) {

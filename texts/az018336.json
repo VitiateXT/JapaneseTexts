@@ -9,6 +9,23 @@
 "source": "https://www.aozora.gr.jp/cards/000329/card18336.html",
 "license": "Public domain in Japan (Aozora Bunko)",
 "audio": [],
+"names": {
+"文福": "Bunbuku (name)",
+"茂林寺": "Morin-ji (temple)",
+"館林": "Tatebayashi (place)"
+},
+"phrases": {
+"わあッ": [
+"わあッ",
+"感動詞",
+"waah!"
+],
+"茶がま": [
+"ちゃがま",
+"名詞",
+"tea-kettle"
+]
+},
 "paragraphs": [
 {
 "text": "一",

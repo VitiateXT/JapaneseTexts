@@ -9,6 +9,42 @@
 "source": "https://www.aozora.gr.jp/cards/000329/card43457.html",
 "license": "Public domain in Japan (Aozora Bunko)",
 "audio": [],
+"names": {
+"三条": "Sanjo (street)",
+"難波": "Naniwa (place)"
+},
+"phrases": {
+"三条の宰相殿": [
+"さんじょうのさいしょうどの",
+"名詞",
+"minister-of-Sanjo"
+],
+"三条宰相殿": [
+"さんじょうさいしょうどの",
+"名詞",
+"minister-of-Sanjo"
+],
+"宰相殿": [
+"さいしょうどの",
+"名詞",
+"minister"
+],
+"打ち出の小槌": [
+"うちでのこづち",
+"名詞",
+"lucky-mallet"
+],
+"お{はし}の": [
+"はし",
+"名詞",
+"chopsticks"
+],
+"おはしの{かい}": [
+"かい",
+"名詞",
+"oar"
+]
+},
 "paragraphs": [
 {
 "text": "一",

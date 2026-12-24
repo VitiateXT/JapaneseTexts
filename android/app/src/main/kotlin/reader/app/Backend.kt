@@ -148,7 +148,7 @@ class Backend(private val context: Context) {
     }
 
     private fun meta(t: JSONObject, pages: Int) = JSONObject().apply {
-        for (k in t.keys()) if (k != "paragraphs" && k != "names") put(k, t.get(k))
+        for (k in t.keys()) if (k !in setOf("paragraphs", "names", "phrases")) put(k, t.get(k))
         put("pages", pages)
     }
 
@@ -162,17 +162,28 @@ class Backend(private val context: Context) {
         val all = pages(t)
         val n = wanted.coerceIn(0, all.size - 1)
         val names = t.optJSONObject("names")?.let { o -> o.keys().asSequence().associateWith { o.getString(it) } } ?: emptyMap()
+        val phrases = Analyzer.phraseMap(t.optJSONObject("phrases"))
+        val english = translations(id)
         val changed = store.query("SELECT word, gloss FROM gloss WHERE text_id=?", id).all { it.getString(0) to it.getString(1) }.toMap()
         val paragraphs = JSONArray()
-        for (p in all[n]) {
+        val before = all.take(n).sumOf { it.size }
+        for ((i, p) in all[n].withIndex()) {
             val ruby = p.optJSONArray("ruby")?.let { r -> List(r.length()) { i -> r.getJSONArray(i).let { Analyzer.Ruby(it.getInt(0), it.getInt(1), it.getString(2)) } } } ?: emptyList()
-            val pieces = analysing { it.analyse(p.getString("text"), ruby, names) }
+            val pieces = analysing { it.analyse(p.getString("text"), ruby, names, phrases) }
             for (x in pieces) if (x.has("lemma"))
                 changed["${x.getString("lemma")}|${x.getString("lemmaKana")}|${x.getString("pos")}"]?.let { x.put("gloss", it).put("own", true) }
-            paragraphs.put(JSONObject().put("heading", p.optBoolean("heading")).put("sentences", Analyzer.sentences(pieces)))
+            val sentences = Analyzer.sentences(pieces)
+            val out = JSONObject().put("heading", p.optBoolean("heading")).put("sentences", sentences)
+            // One translation per sentence, or none at all: a shifted translation would mislead.
+            english?.optJSONArray(before + i)?.takeIf { it.length() == sentences.length() }?.let { out.put("english", it) }
+            paragraphs.put(out)
         }
-        return meta(t, all.size).put("page", n).put("paragraphs", paragraphs)
+        return meta(t, all.size).put("page", n).put("paragraphs", paragraphs).put("translated", english != null)
     }
+
+    /** For each paragraph the English of each sentence (null where there is nothing to translate). Texts the user added have none. */
+    private fun translations(id: String): JSONArray? =
+        if (id.startsWith("own-")) null else try { JSONArray(asset("translations/$id.json")) } catch (e: IOException) { null }
 
     private fun addText(b: JSONObject): JSONObject {
         val text = b.optString("text")

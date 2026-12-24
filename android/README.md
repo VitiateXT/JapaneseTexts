@@ -19,6 +19,7 @@ The first start unpacks the dictionaries (about 290 MB). Installing a newer vers
 
 - **Read:** hold the pen over a word to see its meaning when “Word-for-word” is off. Tap a word to look it up.
   Drag across several words to look them up together. A finger scrolls as usual.
+  Tick “Translation” to see the whole sentence in English below it (not for texts you added yourself).
 - **Draw:** write a kanji or kana, pick it from the suggestions, and add more characters to build a word.
   Stroke order does not matter much here.
 - **Write what you look up:** a word with kanji opens with its strokes, numbered and played in order. Write over

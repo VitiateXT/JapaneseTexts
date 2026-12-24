@@ -11,7 +11,16 @@
 "audio": [],
 "names": {
 "清姫": "Kiyohime (name)",
-"安珍": "Anchin (name)"
+"安珍": "Anchin (name)",
+"熊野": "Kumano (place)",
+"道成寺": "Dojo-ji (temple)"
+},
+"phrases": {
+"ゴウッ": [
+"ゴウッ",
+"副詞",
+"(whoosh)"
+]
 },
 "paragraphs": [
 {

@@ -9,7 +9,33 @@
 "source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
 "license": "CC BY-NC 2.1 JP",
 "audio": [],
-"names": {},
+"names": {
+"SENSHUBOYZ": "SENSHUBOYZ (a boy band)",
+"佐野": "Sano (name)",
+"いずみ": "Izumi (name)"
+},
+"phrases": {
+"はあー": [
+"はあー",
+"感動詞",
+"phew"
+],
+"たてに": [
+"たてに",
+"副詞",
+"up-and-down"
+],
+"横に": [
+"よこに",
+"副詞",
+"from-side-to-side"
+],
+"かー": [
+"かー",
+"助詞",
+"?"
+]
+},
 "paragraphs": [
 {
 "text": "こんにちは！",

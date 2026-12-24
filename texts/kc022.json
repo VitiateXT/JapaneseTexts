@@ -9,7 +9,29 @@
 "source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
 "license": "CC BY-NC 2.1 JP",
 "audio": [],
-"names": {},
+"names": {
+"SENSHUBOYZ": "SENSHUBOYZ (a boy band)",
+"羽倉": "Hakura (name)",
+"サキ": "Saki (name)"
+},
+"phrases": {
+"顔{だって}": [
+"だって",
+"助詞",
+"even"
+],
+"恋愛{だって}": [
+"だって",
+"助詞",
+"even"
+],
+"{やめないっ}！": [
+"やめないっ",
+"動詞",
+"won’t-quit!",
+"やめる"
+]
+},
 "paragraphs": [
 {
 "text": "ぼくは、SENSHUBOYZの羽倉サキ。",

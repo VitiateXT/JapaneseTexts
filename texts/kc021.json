@@ -9,7 +9,18 @@
 "source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
 "license": "CC BY-NC 2.1 JP",
 "audio": [],
-"names": {},
+"names": {
+"SENSHUBOYZ": "SENSHUBOYZ (a boy band)",
+"ジョー": "Joe (name)",
+"岸和田": "Kishiwada (name)"
+},
+"phrases": {
+"SHOW": [
+"SHOW",
+"名詞",
+"SHOW"
+]
+},
 "paragraphs": [
 {
 "text": "こんにちは。",
@@ -317,7 +328,7 @@
 "heading": false
 },
 {
-"text": "今夜８時からの「SENSHUBOYZSHOW」を見てくださいね！",
+"text": "今夜８時からの「SENSHUBOYZ SHOW」を見てくださいね！",
 "ruby": [
 [
 0,
@@ -330,8 +341,8 @@
 "じ"
 ],
 [
-24,
 25,
+26,
 "み"
 ]
 ],
@@ -381,5 +392,5 @@
 "heading": false
 }
 ],
-"chars": 418
+"chars": 419
 }

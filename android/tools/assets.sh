@@ -3,8 +3,9 @@
 set -e
 cd "$(dirname "$0")/.."
 out=app/generated-assets
-mkdir -p "$out/texts" "$out/audio" "$out/data"
+mkdir -p "$out/texts" "$out/translations" "$out/audio" "$out/data"
 cp -u ../texts/az*.json ../texts/kc*.json "$out/texts/"
+cp -u ../translations/*.json "$out/translations/"
 cp -u ../audio/*.mp3 "$out/audio/"
 cp -u ../data/dict.db "$out/data/dict.db"
 cp -u "$(find ../.venv -name system.dic | head -1)" "$out/data/system.dic"

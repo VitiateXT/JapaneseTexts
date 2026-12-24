@@ -9,7 +9,21 @@
 "source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
 "license": "CC BY-NC 2.1 JP",
 "audio": [],
-"names": {},
+"names": {
+"岩湧山": "Mount Iwawaki"
+},
+"phrases": {
+"一段一段": [
+"いちだんいちだん",
+"副詞",
+"step-by-step"
+],
+"小川": [
+"おがわ",
+"名詞",
+"stream"
+]
+},
 "paragraphs": [
 {
 "text": "岩湧山に登ります。",

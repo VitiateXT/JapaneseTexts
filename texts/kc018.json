@@ -14,7 +14,23 @@
 "file": "kc018.mp3"
 }
 ],
-"names": {},
+"names": {
+"金剛山": "Mount Kongo",
+"大阪府": "Osaka Prefecture",
+"奈良県": "Nara Prefecture"
+},
+"phrases": {
+"ごうめ": [
+"ごうめ",
+"名詞",
+"tenth-of-the-climb"
+],
+"てんぷらそば": [
+"てんぷらそば",
+"名詞",
+"tempura-soba"
+]
+},
 "paragraphs": [
 {
 "text": "今日は金剛山に登ります。",
@@ -75,12 +91,23 @@
 "heading": false
 },
 {
-"text": "大阪府奈良県",
+"text": "大阪府",
 "ruby": [
 [
 0,
-6,
-"おおさかふならけん"
+3,
+"おおさかふ"
+]
+],
+"heading": false
+},
+{
+"text": "奈良県",
+"ruby": [
+[
+0,
+3,
+"ならけん"
 ]
 ],
 "heading": false

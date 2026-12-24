@@ -9,6 +9,67 @@
 "source": "https://www.aozora.gr.jp/cards/000329/card18376.html",
 "license": "Public domain in Japan (Aozora Bunko)",
 "audio": [],
+"names": {
+"桃太郎": "Momotaro (name)",
+"鬼が島": "Ogre-Island"
+},
+"phrases": {
+"ドンブラコッコ": [
+"ドンブラコッコ",
+"副詞",
+"bobbing-along"
+],
+"スッコッコ": [
+"スッコッコ",
+"副詞",
+"bobbing-on"
+],
+"えんやらさ": [
+"えんやらさ",
+"感動詞",
+"heave-ho"
+],
+"こねどり": [
+"こねどり",
+"名詞",
+"dough-turning"
+],
+"物見": [
+"ものみ",
+"名詞",
+"lookout"
+],
+"わあッ": [
+"わあッ",
+"感動詞",
+"waah!"
+],
+"かくれ笠": [
+"かくれがさ",
+"名詞",
+"invisibility-hat"
+],
+"かくれみの": [
+"かくれみの",
+"名詞",
+"invisibility-cloak"
+],
+"かけ声を{かけかけ}": [
+"かけかけ",
+"動詞",
+"calling-out"
+],
+"しば": [
+"しば",
+"名詞",
+"firewood"
+],
+"{かじ}に": [
+"かじ",
+"名詞",
+"rudder"
+]
+},
 "paragraphs": [
 {
 "text": "一",

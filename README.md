@@ -29,7 +29,9 @@ Click “Add to Anki” next to a word or a kanji, adjust the card, and add it.
 
 ## Where things are
 
-- `texts/`: one JSON file per text. `audio/`: recordings.
+- `translations/`: the English of every sentence, one list per paragraph, shown by the Android app. Levels 1 to 3 were
+  translated by Claude, levels 4 and 5 by a local language model, so expect some mistakes there.
+- `texts/`: one JSON file per text. `names` explains names, `phrases` corrects the reading or meaning of words in that text. `audio/`: recordings.
 - `data/user.db`: your cards, changed translations and cached Jisho answers. Back this up.
 - `data/dict.db`: dictionaries. Delete it and run `start.sh` to download the latest version.
 - `app/glosses.py`: literal meanings of particles, endings and common words. Easy to edit.

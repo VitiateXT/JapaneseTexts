@@ -71,8 +71,8 @@ function piece(p, sentence) {
   return el;
 }
 function markSaved() { const s = new Set(cards.filter(c => c.kind === "word").map(c => c.word)); document.querySelectorAll(".w.word").forEach(e => e.classList.toggle("saved", s.has(e.piece.lemma))); }
-function toggle(name, label) {
-  const box = h("input", { type: "checkbox", id: "t-" + name, checked: store.get(name, true) });
+function toggle(name, label, on = true) {
+  const box = h("input", { type: "checkbox", id: "t-" + name, checked: store.get(name, on) });
   const apply = () => { store.set(name, box.checked); main.classList.toggle("no" + name, !box.checked); };
   box.addEventListener("change", apply); apply();
   return h("label", {}, box, label);
@@ -109,13 +109,13 @@ async function reader(id, page) {
   const pager = h("div.foot", {}, h("button", { type: "button", disabled: t.page === 0, onclick: () => reader(id, t.page - 1).catch(fail) }, "← Previous"), h("span.soft", { id: "page" }, `Page ${t.page + 1} of ${t.pages}`),
     h("button", { type: "button", disabled: t.page + 1 >= t.pages, onclick: () => reader(id, t.page + 1).catch(fail) }, "Next →"));
   const body = h("article", { id: "body" }, t.paragraphs.map(p => h("div.para" + (p.heading ? ".head" : ""), {},
-    p.sentences.map(s => h("div.sent", {}, s.some(x => x.furi) && speaker(sentenceText(s)), s.map(x => piece(x, s)))))), pager);
+    p.sentences.map((s, i) => [h("div.sent", {}, s.some(x => x.furi) && speaker(sentenceText(s)), s.map(x => piece(x, s))), p.english?.[i] && h("div.english", {}, p.english[i])]))), pager);
   if (same) { // keep the recording playing while turning pages
     $("#body").replaceWith(body);
     if (page !== undefined) view.scrollTop = $(".bar").previousElementSibling.offsetTop + $(".bar").previousElementSibling.offsetHeight;
   } else {
     main.replaceChildren(ja("h1", t.title), h("div.soft.small", {}, [t.title_en, t.author, t.license].filter(Boolean).join(" · "), t.source && [" · ", h("a", { href: t.source }, "source")]),
-      h("div.bar", {}, t.audio.length > 0 && player(t), h("div.row", {}, toggle("furi", "Furigana"), toggle("gloss", "Word-for-word"),
+      h("div.bar", {}, t.audio.length > 0 && player(t), h("div.row", {}, toggle("furi", "Furigana"), toggle("gloss", "Word-for-word"), t.translated && toggle("english", "Translation", false),
         id.startsWith("own-") && btn("Delete text", async () => { if (confirm(`Delete “${t.title}”? This cannot be undone.`)) { await api("/api/texts/" + id, "DELETE"); location.hash = "#/"; } }, ".plain"))), body);
     view.scrollTop = 0;
   }

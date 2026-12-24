@@ -34,6 +34,36 @@
 "file": "gongitsune_06_niimi_64kb.mp3"
 }
 ],
+"names": {
+"兵十": "Hyoju (name)",
+"加助": "Kasuke (name)",
+"吉兵衛": "Kichibei (name)",
+"新兵衛": "Shinbei (name)",
+"茂平": "Mohei (name)",
+"中山": "Nakayama (name)"
+},
+"phrases": {
+"ごん": [
+"ごん",
+"名詞",
+"Gon (name)"
+],
+"おとのさま": [
+"おとのさま",
+"名詞",
+"lord"
+],
+"はりきり": [
+"はりきり",
+"名詞",
+"stretched-net (for eels)"
+],
+"ぬすと狐": [
+"ぬすとぎつね",
+"名詞",
+"thief-fox"
+]
+},
 "paragraphs": [
 {
 "text": "一",

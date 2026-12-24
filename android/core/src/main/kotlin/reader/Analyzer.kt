@@ -40,6 +40,7 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
         var s: String, var a: Int, var b: Int, var lemma: String, var norm: String, var kana: String,
         var pos: String, var sub: String, var sub2: String, var form: String,
         var ruby: Boolean = false, var helper: Boolean = false, var furi: List<Furi> = emptyList(),
+        var gloss: String? = null,
     )
 
     class Ruby(val start: Int, val end: Int, val reading: String)
@@ -55,11 +56,29 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
     private val words = texts(glosses.getJSONObject("words"))
     private val fixed = pairs(glosses.getJSONObject("fixed"))
     private val openers = pairs(glosses.getJSONObject("openers"))
-    private val phrases = glosses.getJSONObject("phrases").let { o -> o.keys().asSequence().associateWith { o.getJSONArray(it).strings() } }
+    private val phrases = phraseMap(glosses.getJSONObject("phrases"))
     private val counters = texts(glosses.getJSONObject("counters"))
     private val weekdays = texts(glosses.getJSONObject("weekdays"))
     private val quoting = glosses.getJSONArray("quoting").strings().toSet()
-    private val phraseRe = Regex(phrases.keys.joinToString("|") { Regex.escape(it) })
+    private val finders = Lru<Map<String, List<String>>, PhraseFinder>(4)
+
+    /** Finds the text's own phrases and the general ones; one regex group per phrase. "花が{さい}た" means さい, but only between 花が and た. */
+    private inner class PhraseFinder(own: Map<String, List<String>>) {
+        // Longest first. JSON objects have no order on Android, so equally long ones are sorted to match the PC.
+        val found = (own.entries + phrases.entries.filter { it.key !in own }).sortedWith(compareBy({ -it.key.length }, { it.key }))
+        val regex = Regex(found.joinToString("|") { (key) ->
+            val word = key.substringAfter('{').substringBefore('}')
+            val before = if ('{' in key) key.substringBefore('{') else ""
+            val after = key.substringAfter('}', "")
+            (if (before.isEmpty()) "" else "(?<=${Regex.escape(before)})") + "(${Regex.escape(word)})" + (if (after.isEmpty()) "" else "(?=${Regex.escape(after)})")
+        })
+
+        fun tokens(text: String) = regex.findAll(text).map { m ->
+            val p = found[(1 until m.groups.size).first { m.groups[it] != null } - 1].value
+            val lemma = p.getOrNull(3) ?: m.value
+            Token(m.value, m.range.first, m.range.last + 1, lemma, lemma, p[0], p[1], "phrase", "*", "*", gloss = p[2])
+        }.toList()
+    }
 
     // ------------------------------------------------------------ dictionary
     private val entryCache = Lru<String, List<Entry>>(20000)
@@ -118,6 +137,8 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
 
     // ------------------------------------------------------------ readings
     private fun align(surface: String, reading: String): List<Furi> {
+        // The tokenizer can't read Latin names either
+        if (LATIN_WORD.matches(surface) && surface.lowercase() == reading.lowercase()) return listOf(Furi(surface, null))
         if (!KANJI.containsMatchIn(surface) && !LATIN.containsMatchIn(surface)) return listOf(Furi(surface, null))
         val parts = KANA_RUNS.findAll(surface).map { it.value }.toList()
         val pattern = parts.joinToString("") { if (it[0] in '\u3040'..'\u30ff') Regex.escape(hira(it)) else "(.+?)" }
@@ -145,24 +166,27 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
     }
 
     // ------------------------------------------------------------ tokens
-    private fun rawTokens(text: String): MutableList<Token> {
+    private fun rawTokens(text: String, own: Map<String, List<String>>): MutableList<Token> {
+        fun cut(from: Int, to: Int) = tokenizer.tokenize(Tokenizer.SplitMode.B, text.substring(from, to)).map { m ->
+            val p = m.partOfSpeech()
+            Token(m.surface(), from + m.begin(), from + m.end(), m.dictionaryForm(), m.normalizedForm(), hira(m.readingForm()), p[0], p[1], p[2], p[5])
+        }
+        val whole = cut(0, text.length)
+        val found = finders.getOrPut(own) { PhraseFinder(own) }.tokens(text)
+        if (found.isEmpty()) return whole.toMutableList()
+        // Keep the words the phrases don't touch, and cut again only what is left of those they do.
         val out = mutableListOf<Token>()
-        fun plainPart(from: Int, to: Int) {
-            if (from == to) return
-            for (m in tokenizer.tokenize(Tokenizer.SplitMode.B, text.substring(from, to))) {
-                val p = m.partOfSpeech()
-                out += Token(m.surface(), from + m.begin(), from + m.end(), m.dictionaryForm(), m.normalizedForm(),
-                    hira(m.readingForm()), p[0], p[1], p[2], p[5])
-            }
-        }
         var start = 0
-        for (m in phraseRe.findAll(text)) {
-            plainPart(start, m.range.first)
-            val (kana, pos) = phrases.getValue(m.value)
-            out += Token(m.value, m.range.first, m.range.last + 1, m.value, m.value, kana, pos, "phrase", "*", "*")
-            start = m.range.last + 1
+        for (p in found + null) {
+            val end = p?.a ?: text.length
+            val keep = whole.filter { start <= it.a && it.b <= end }
+            val first = keep.firstOrNull()?.a ?: end
+            val last = keep.lastOrNull()?.b ?: end
+            if (start < first) out += cut(start, first)
+            out += keep
+            if (last < end) out += cut(last, end)
+            if (p != null) { out += p; start = p.b }
         }
-        plainPart(start, text.length)
         return out
     }
 
@@ -170,7 +194,7 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
         val last = ts.last()
         val lemma = ts.dropLast(1).joinToString("") { it.s } + last.lemma
         return ts[0].copy(s = ts.joinToString("") { it.s }, b = last.b, lemma = lemma, norm = lemma,
-            kana = ts.joinToString("") { it.kana }, pos = last.pos, sub = last.sub, sub2 = last.sub2, form = last.form)
+            kana = ts.joinToString("") { it.kana }, pos = last.pos, sub = if (last.sub == "phrase") "*" else last.sub, sub2 = last.sub2, form = last.form, gloss = null)
     }
 
     private fun mergeDictionaryWords(ts: List<Token>): MutableList<Token> {
@@ -266,12 +290,26 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
         }
     }
 
-    private fun gloss(t: Token, prev: Token?, next: Token?, before: Token?): Gloss {
+    /** Gloss a word the dictionary lacks from its parts: 歩きくたびれる -> walk+get tired. */
+    private fun compose(s: String): String {
+        val parts = mutableListOf<String>()
+        for (m in tokenizer.tokenize(Tokenizer.SplitMode.A, s)) {
+            val pos = m.partOfSpeech()[0]
+            val lemma = m.dictionaryForm()
+            if (pos !in CONTENT || m.surface() == s) continue
+            val entry = best(listOf(lemma, m.normalizedForm()).distinct(), guessReading(lemma), pos)
+            parts += words["$lemma|$pos"] ?: entry?.let { shortGloss(it, pos) } ?: ""
+        }
+        return if (parts.size > 1 && parts.all { it.isNotEmpty() }) parts.joinToString("+") else ""
+    }
+
+    /** `before` is the piece just before, even punctuation; `later` is the word after next. */
+    private fun gloss(t: Token, prev: Token?, next: Token?, before: Token?, later: Token?): Gloss {
         val (s) = t
         val pos = t.pos
         val lemma = t.lemma
         if (t.sub == "fixed") return fixed[s] ?: openers.getValue(s)
-        if (t.sub == "phrase") return Gloss(phrases.getValue(s)[2], null, best(listOf(s, t.kana), t.kana, pos))
+        if (t.sub == "phrase") return Gloss(t.gloss!!, null, best(listOf(lemma, s), dictReading(t), pos))
         if (pos == "助詞") {
             val base = if (t.sub == "接続助詞" && lemma == "で") "て" else lemma
             val hit = particles["$base|${t.sub}"] ?: particles.entries.firstOrNull { it.key.substringBefore('|') == base }?.value
@@ -290,6 +328,16 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
             (auxSurface["$lemma|$s"] ?: auxiliaries[lemma])?.let { return it }
         }
         if (t.helper) helpers[guessReading(lemma)]?.let { return it }
+        if (pos == "動詞") {
+            if (s == "なさい" && prev?.pos == "動詞") return Gloss("(do it!)", "Gentle command, as from a parent or teacher.")
+            val negative = next != null && next.lemma in setOf("ない", "ぬ", "ます", "ん")
+            if (lemma == "なる" && prev?.s == "ば" && negative)
+                return Gloss("(must)", "〜ばならない: literally “if not …, it won’t do”, so “must”.")
+            if ((lemma == "いけない" || (lemma == "いける" && negative)) && prev != null && prev.s in setOf("は", "ば", "と", "ちゃ", "じゃ"))
+                return Gloss("be-OK", "〜てはいけない: “must not”. 〜なければいけない: “must”.")
+            if (lemma == "やる" && next?.s == "て" && later != null && later.lemma in setOf("くる", "来る", "いく", "行く", "ゆく", "まいる"))
+                return Gloss("come/go-along", "やってくる / やっていく: come or go there.")
+        }
         val reading = dictReading(t)
         val numbered = prev != null && (prev.sub == "数詞" || NUMBER.matches(prev.s))
         val entry = best(listOf(lemma, t.norm, s).distinct(), if (numbered) null else reading, pos)
@@ -304,11 +352,18 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
         if (entry == null && LATIN_WORD.matches(s)) return Gloss(s)
         words["$lemma|$pos"]?.let { return Gloss(it, null, entry) }
         if (t.sub == "固有名詞") {
-            val known = entry != null && entry.pri > 0 && entry.kana.any { hira(it.text) == hira(reading) }
-            if (t.sub2 == "人名" || !known) return Gloss("(name)", "A name of a person or place.", if (known) entry else null)
+            val known = entry != null && entry.kana.any { hira(it.text) == hira(reading) } &&
+                (entry.pri > 0 || (t.sub2 == "地名" && KATAKANA.matches(s)))
+            // In texts without kanji the tokenizer takes たけ (bamboo) for a person
+            if (!known || (t.sub2 == "人名" && !HIRAGANA.matches(s))) return Gloss("(name)", "A name of a person or place.", if (known) entry else null)
         }
         if (t.sub == "数詞") return Gloss(if (s.all { it.isDigit() } || entry == null) s else shortGloss(entry, pos), "Number.", entry)
-        if (entry == null) return Gloss("")
+        if (entry == null) {
+            if (KATAKANA.matches(s) && pos == "名詞") return Gloss("(name)", "Probably a name; it is not in the dictionary.")
+            val parts = compose(s)
+            if (parts.isEmpty() && pos in setOf("副詞", "感動詞")) return Gloss("(sound)", "Imitates a sound or a manner; it is not in the dictionary.")
+            return Gloss(parts)
+        }
         val g = shortGloss(entry, pos)
         if (pos == "動詞" && t.form.startsWith("意志推量形")) return Gloss("let’s-$g", "Volitional form: “let’s / I’ll / try to”.", entry)
         if (pos == "動詞" && t.form.startsWith("命令形")) return Gloss("$g!", "Command form.", entry)
@@ -316,13 +371,20 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
     }
 
 
-    /** One paragraph -> pieces. Pieces with "join" belong to the word before them. */
-    fun analyse(text: String, ruby: List<Ruby> = emptyList(), names: Map<String, String> = emptyMap()): List<JSONObject> {
-        val ts = mergeDictionaryWords(rawTokens(text))
+    /**
+     * One paragraph -> pieces. Pieces with "join" belong to the word before them.
+     * `names` explains names (word -> gloss); `phrases` corrects words of this text, like PHRASES in glosses.py.
+     */
+    fun analyse(text: String, ruby: List<Ruby> = emptyList(), names: Map<String, String> = emptyMap(), phrases: Map<String, List<String>> = emptyMap()): List<JSONObject> {
+        val ts = mergeDictionaryWords(rawTokens(text, phrases))
         applyRuby(ts, ruby)
         val out = mutableListOf<JSONObject>()
         var prev: Token? = null
+        val words = ts.filter { it.pos != "空白" } // children's books put spaces between words
+        var place = -1
         for ((i, t) in ts.withIndex()) {
+            if (t.pos == "空白") { out += JSONObject().put("s", t.s).put("type", "space"); continue }
+            place++
             if (t.pos in MARKS) {
                 out += JSONObject().put("s", t.s).put("type", if (t.s.isBlank()) "space" else "punct")
                 prev = null
@@ -332,10 +394,10 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
             val afterTe = p != null && p.pos == "助詞" && p.sub == "接続助詞" && (p.lemma == "て" || p.lemma == "で")
             t.helper = afterTe && t.pos == "動詞" && t.sub == "非自立可能" && guessReading(t.lemma) in helpers
             val verbal = p != null && p.pos in setOf("動詞", "形容詞", "助動詞")
-            val join = p != null && (t.helper || (t.pos == "助動詞" && verbal) ||
+            val join = p != null && ts[i - 1] === p && (t.helper || (t.pos == "助動詞" && verbal) ||
                 (t.pos == "助詞" && verbal && t.sub == "接続助詞" && t.lemma in setOf("て", "で", "ば", "ながら")) ||
                 (t.lemma == "たり" && verbal) || t.pos == "接尾辞" || p.pos == "接頭辞")
-            var g = gloss(t, p, ts.getOrNull(i + 1), ts.getOrNull(i - 1))
+            var g = gloss(t, p, words.getOrNull(place + 1), words.getOrNull(place - 1), words.getOrNull(place + 2))
             names[t.s]?.let { g = Gloss(it, "Name in this story.") }
             val furi = JSONArray()
             for (f in t.furi) furi.put(JSONArray().put(f.text).put(f.reading ?: JSONObject.NULL))
@@ -350,9 +412,13 @@ class Analyzer(private val tokenizer: Tokenizer, private val dict: DictSource, g
     }
 
     companion object {
+        fun phraseMap(o: JSONObject?): Map<String, List<String>> = o?.keys()?.asSequence()?.associateWith { o.getJSONArray(it).strings() } ?: emptyMap()
+
         private val KANJI = Regex("[\u4e00-\u9fff\u3400-\u4dbf々〆ヶ]")
         private val LATIN = Regex("[0-9０-９A-Za-zＡ-Ｚａ-ｚ]")
-        private val LATIN_WORD = Regex("[A-Za-zＡ-Ｚａ-ｚ%&]+")
+        private val LATIN_WORD = Regex("[A-Za-zＡ-Ｚａ-ｚ%％&]+")
+        private val KATAKANA = Regex("[ァ-ヺー]{2,}")
+        private val HIRAGANA = Regex("[\u3041-\u3096]{2,}")
         private val NUMBER = Regex("[0-9０-９一二三四五六七八九十百千]+|ひと|ふた|みっ|よっ|いつ|むっ|やっ")
         private val DIGITS_UNIT = Regex("([0-9０-９]+)([^0-9０-９]+)")
         private val KANA_RUNS = Regex("[\u3040-\u30ff]+|[^\u3040-\u30ff]+")

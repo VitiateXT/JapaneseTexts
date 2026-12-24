@@ -9,7 +9,32 @@
 "source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
 "license": "CC BY-NC 2.1 JP",
 "audio": [],
-"names": {},
+"names": {
+"アイン": "Anh (name)",
+"SENSHUBOYZ": "SENSHUBOYZ (a boy band)"
+},
+"phrases": {
+"プルルルル": [
+"プルルルル",
+"副詞",
+"(ring-ring)"
+],
+"プーッ": [
+"プーッ",
+"副詞",
+"(beep)"
+],
+"ガチャン": [
+"ガチャン",
+"副詞",
+"(click)"
+],
+"もしもーし": [
+"もしもーし",
+"感動詞",
+"hellooo"
+]
+},
 "paragraphs": [
 {
 "text": "アインさん、どうしたんですか？",

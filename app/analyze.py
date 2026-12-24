@@ -12,7 +12,8 @@ import glosses
 
 _local = threading.local()
 _KANJI = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf々〆ヶ]")
-_PHRASES = re.compile("(" + "|".join(map(re.escape, glosses.PHRASES)) + ")")
+_LATIN_WORD = re.compile(r"[A-Za-zＡ-Ｚａ-ｚ%％&]+")
+_KATAKANA = re.compile(r"[ァ-ヺー]{2,}")
 _NUMBER = re.compile(r"[0-9０-９一二三四五六七八九十百千]+|ひと|ふた|みっ|よっ|いつ|むっ|やっ")
 _CONTENT = {"名詞", "動詞", "形容詞", "形状詞", "副詞", "代名詞", "連体詞", "接頭辞", "接尾辞", "感動詞", "接続詞"}
 
@@ -118,6 +119,8 @@ def align(surface, reading):
     """Spread a reading over a surface: 食べ物 + たべもの -> [(食,た),(べ,None),(物,もの)]"""
     if not _KANJI.search(surface) and not re.search(r"[0-9０-９A-Za-zＡ-Ｚａ-ｚ]", surface):
         return [[surface, None]]
+    if _LATIN_WORD.fullmatch(surface) and surface.lower() == reading.lower():
+        return [[surface, None]]  # the tokenizer can't read it either
     parts = re.findall(r"[\u3040-\u30ff]+|[^\u3040-\u30ff]+", surface)
     pat = "".join(re.escape(hira(p)) if re.match(r"[\u3040-\u30ff]", p) else "(.+?)" for p in parts)
     m = re.fullmatch(pat, hira(reading))
@@ -156,21 +159,45 @@ def _dict_reading(tok):
 
 # ---------------------------------------------------------------- tokens
 
-def _raw_tokens(text):
-    out = []
-    start = 0
-    for part in _PHRASES.split(text):
-        if part in glosses.PHRASES:
-            kana, pos, _ = glosses.PHRASES[part]
-            out.append({"s": part, "a": start, "b": start + len(part), "lemma": part, "norm": part, "kana": kana,
-                        "pos": pos, "sub": "phrase", "sub2": "*", "form": "*", "ruby": False})
-        elif part:
-            for m in _tokenizer().tokenize(part, SplitMode.B):
-                p = m.part_of_speech()
-                out.append({"s": m.surface(), "a": start + m.begin(), "b": start + m.end(),
-                            "lemma": m.dictionary_form(), "norm": m.normalized_form(), "kana": hira(m.reading_form()),
-                            "pos": p[0], "sub": p[1], "sub2": p[2], "form": p[5], "ruby": False})
-        start += len(part)
+@lru_cache(maxsize=100)
+def _phrases(own):
+    """The text's own phrases (as JSON) and the general ones: (pattern with one group per phrase, phrases)."""
+    found = sorted((glosses.PHRASES | json.loads(own)).items(), key=lambda kv: (-len(kv[0]), kv[0]))
+    parts = []
+    for key, _ in found:
+        # "花が{さい}た" means さい, but only between 花が and た
+        before, word, after = re.fullmatch(r"(?:(.*)\{)?([^{}]+)(?:\}(.*))?", key).groups()
+        parts.append((f"(?<={re.escape(before)})" if before else "") + f"({re.escape(word)})" + (f"(?={re.escape(after)})" if after else ""))
+    return re.compile("|".join(parts)), [v for _, v in found]
+
+
+def _raw_tokens(text, own="{}"):
+    def cut(a, b):
+        return [{"s": m.surface(), "a": a + m.begin(), "b": a + m.end(),
+                 "lemma": m.dictionary_form(), "norm": m.normalized_form(), "kana": hira(m.reading_form()),
+                 "pos": p[0], "sub": p[1], "sub2": p[2], "form": p[5], "ruby": False, "gloss": None}
+                for m in _tokenizer().tokenize(text[a:b], SplitMode.B) for p in [m.part_of_speech()]]
+
+    whole = cut(0, len(text))
+    pattern, phrases = _phrases(own)
+    found = []
+    for m in pattern.finditer(text):
+        kana, pos, gloss, *lemma = phrases[m.lastindex - 1]
+        lemma = lemma[0] if lemma else m[0]
+        found.append({"s": m[0], "a": m.start(), "b": m.end(), "lemma": lemma, "norm": lemma, "kana": kana,
+                      "pos": pos, "sub": "phrase", "sub2": "*", "form": "*", "ruby": False, "gloss": gloss})
+    if not found:
+        return whole
+    # Keep the words the phrases don't touch, and cut again only what is left of those they do.
+    out, start = [], 0
+    for p in found + [None]:
+        end = p["a"] if p else len(text)
+        keep = [t for t in whole if start <= t["a"] and t["b"] <= end]
+        first, last = (keep[0]["a"], keep[-1]["b"]) if keep else (end, end)
+        out += (cut(start, first) if start < first else []) + keep + (cut(last, end) if last < end else [])
+        if p:
+            out.append(p)
+            start = p["b"]
     return out
 
 
@@ -178,7 +205,7 @@ def _join(ts, **extra):
     last = ts[-1]
     t = dict(ts[0], s="".join(x["s"] for x in ts), b=last["b"],
              lemma="".join(x["s"] for x in ts[:-1]) + last["lemma"], kana="".join(x["kana"] for x in ts),
-             pos=last["pos"], sub=last["sub"], sub2=last["sub2"], form=last["form"])
+             pos=last["pos"], sub="*" if last["sub"] == "phrase" else last["sub"], sub2=last["sub2"], form=last["form"], gloss=None)
     t["norm"] = t["lemma"]
     t.update(extra)
     return t
@@ -281,13 +308,27 @@ def _apply_ruby(ts, ruby):
     return ts
 
 
-def _gloss(t, prev, nxt, before):
-    """Return (gloss, explanation, dictionary entry or None). `before` is the piece just before, even punctuation."""
+def _compose(s):
+    """Gloss a word the dictionary lacks from its parts: 歩きくたびれる -> walk+get tired."""
+    parts = []
+    for m in _tokenizer().tokenize(s, SplitMode.A):
+        pos, lemma = m.part_of_speech()[0], m.dictionary_form()
+        if pos in _CONTENT and m.surface() != s:
+            entry = best(tuple(dict.fromkeys((lemma, m.normalized_form()))), _guess_reading(lemma), pos)
+            parts.append(glosses.WORDS.get((lemma, pos)) or (short_gloss(entry, pos) if entry else ""))
+    return "+".join(parts) if len(parts) > 1 and all(parts) else ""
+
+
+def _gloss(t, prev, nxt, before, later):
+    """Return (gloss, explanation, dictionary entry or None).
+
+    `before` is the piece just before, even punctuation; `later` is the word after next.
+    """
     pos, lemma, s = t["pos"], t["lemma"], t["s"]
     if t["sub"] == "fixed":
         return (*(glosses.FIXED.get(s) or glosses.OPENERS[s]), None)
     if t["sub"] == "phrase":
-        return glosses.PHRASES[s][2], None, best((s, t["kana"]), t["kana"], pos)
+        return t["gloss"], None, best((lemma, s), _dict_reading(t), pos)
     if pos == "助詞":
         base = {"で": "て"}.get(lemma, lemma) if t["sub"] == "接続助詞" else lemma
         hit = glosses.PARTICLES.get((base, t["sub"]))
@@ -310,6 +351,16 @@ def _gloss(t, prev, nxt, before):
         hit = glosses.HELPERS.get(_guess_reading(lemma))
         if hit:
             return (*hit, None)
+    if pos == "動詞":
+        if s == "なさい" and prev and prev["pos"] == "動詞":
+            return "(do it!)", "Gentle command, as from a parent or teacher.", None
+        negative = nxt and nxt["lemma"] in ("ない", "ぬ", "ます", "ん")
+        if lemma == "なる" and prev and prev["s"] == "ば" and negative:
+            return "(must)", "〜ばならない: literally “if not …, it won’t do”, so “must”.", None
+        if lemma in ("いける", "いけない") and prev and prev["s"] in ("は", "ば", "と", "ちゃ", "じゃ") and (negative or lemma == "いけない"):
+            return "be-OK", "〜てはいけない: “must not”. 〜なければいけない: “must”.", None
+        if lemma == "やる" and nxt and nxt["s"] == "て" and later and later["lemma"] in ("くる", "来る", "いく", "行く", "ゆく", "まいる"):
+            return "come/go-along", "やってくる / やっていく: come or go there.", None
     reading = _dict_reading(t)
     numbered = prev and (prev["sub"] == "数詞" or _NUMBER.fullmatch(prev["s"]))
     entry = best(tuple(dict.fromkeys((lemma, t["norm"], s))), None if numbered else reading, pos)
@@ -322,19 +373,26 @@ def _gloss(t, prev, nxt, before):
         return f"{m[1]}-{glosses.COUNTERS.get(m[2], m[2])}", "Number with a counter.", entry
     if s in ("ください", "下さい"):
         return "please", "Polite request.", entry
-    if re.fullmatch(r"[A-Za-zＡ-Ｚａ-ｚ%&]+", s) and not entry:
+    if _LATIN_WORD.fullmatch(s) and not entry:
         return s, None, None
     fixed = glosses.WORDS.get((lemma, pos))
     if fixed:
         return fixed, None, entry
     if t["sub"] == "固有名詞":
-        known = entry and any(x["p"] for x in entry["k"] + entry["r"]) and hira(reading) in {hira(r["t"]) for r in entry["r"]}
-        if t["sub2"] == "人名" or not known:
+        known = entry and hira(reading) in {hira(r["t"]) for r in entry["r"]} and (
+            any(x["p"] for x in entry["k"] + entry["r"]) or bool(t["sub2"] == "地名" and _KATAKANA.fullmatch(s)))
+        # In texts without kanji the tokenizer takes たけ (bamboo) for a person
+        if not known or (t["sub2"] == "人名" and not re.fullmatch(r"[\u3041-\u3096]{2,}", s)):
             return "(name)", "A name of a person or place.", entry if known else None
     if t["sub"] == "数詞":
         return (s if s.isdigit() else short_gloss(entry, pos) if entry else s), "Number.", entry
     if not entry:
-        return "", None, None
+        if _KATAKANA.fullmatch(s) and pos == "名詞":
+            return "(name)", "Probably a name; it is not in the dictionary.", None
+        gloss = _compose(s)
+        if not gloss and pos in ("副詞", "感動詞"):
+            return "(sound)", "Imitates a sound or a manner; it is not in the dictionary.", None
+        return gloss, None, None
     gloss = short_gloss(entry, pos)
     if pos == "動詞" and t["form"].startswith("意志推量形"):
         return "let’s-" + gloss, "Volitional form: “let’s / I’ll / try to”.", entry
@@ -343,14 +401,24 @@ def _gloss(t, prev, nxt, before):
     return gloss, None, entry
 
 
-def analyse(text, ruby=(), names=None):
-    """One paragraph -> list of pieces. Pieces with "join" belong to the word before them."""
-    ts = _apply_ruby(_merge_dictionary_words(_raw_tokens(text)), [list(r) for r in ruby])
+def analyse(text, ruby=(), names=None, phrases=None):
+    """One paragraph -> list of pieces. Pieces with "join" belong to the word before them.
+
+    `names` explains names (word -> gloss); `phrases` corrects words of this text, like glosses.PHRASES.
+    """
+    ts = _apply_ruby(_merge_dictionary_words(_raw_tokens(text, json.dumps(phrases or {}, ensure_ascii=False))), [list(r) for r in ruby])
+    words = [t for t in ts if t["pos"] != "空白"]  # children's books put spaces between words
+    place = -1
     out = []
     prev = None
     for i, t in enumerate(ts):
-        nxt = ts[i + 1] if i + 1 < len(ts) else None
-        if t["pos"] in ("補助記号", "空白", "記号"):
+        if t["pos"] == "空白":
+            out.append({"s": t["s"], "type": "space"})
+            continue
+        place += 1
+        nxt = words[place + 1] if place + 1 < len(words) else None
+        later = words[place + 2] if place + 2 < len(words) else None
+        if t["pos"] in ("補助記号", "記号"):
             out.append({"s": t["s"], "type": "space" if not t["s"].strip() else "punct"})
             prev = None
             continue
@@ -358,12 +426,12 @@ def analyse(text, ruby=(), names=None):
         t["helper"] = bool(after_te and t["pos"] == "動詞" and t["sub"] == "非自立可能"
                            and glosses.HELPERS.get(_guess_reading(t["lemma"])))
         verbal = prev and prev["pos"] in ("動詞", "形容詞", "助動詞")
-        join = bool(prev and (t["helper"] or (t["pos"] == "助動詞" and verbal)
+        join = bool(prev and ts[i - 1] is prev and (t["helper"] or (t["pos"] == "助動詞" and verbal)
                               or (t["pos"] == "助詞" and verbal and t["sub"] == "接続助詞"
                                   and t["lemma"] in ("て", "で", "ば", "ながら"))
                               or (t["lemma"] == "たり" and verbal)
                               or t["pos"] == "接尾辞" or prev["pos"] == "接頭辞"))
-        gloss, note, entry = _gloss(t, prev, nxt, ts[i - 1] if i else None)
+        gloss, note, entry = _gloss(t, prev, nxt, words[place - 1] if place else None, later)
         if names and t["s"] in names:
             gloss, note, entry = names[t["s"]], "Name in this story.", None
         kind = ("particle" if t["pos"] == "助詞" else "ending" if t["pos"] == "助動詞" or t["helper"] else "word")

@@ -13,9 +13,9 @@ import analyze  # noqa: E402
 
 def one(path):
     d = json.load(open(path, encoding="utf-8"))
-    names = d.get("names") or {}
-    return "".join(json.dumps({"id": d["id"], "i": i, "text": p["text"], "ruby": p["ruby"], "names": names,
-                               "out": analyze.analyse(p["text"], p["ruby"], names)}, ensure_ascii=False) + "\n"
+    names, phrases = d.get("names") or {}, d.get("phrases") or {}
+    return "".join(json.dumps({"id": d["id"], "i": i, "text": p["text"], "ruby": p["ruby"], "names": names, "phrases": phrases,
+                               "out": analyze.analyse(p["text"], p["ruby"], names, phrases)}, ensure_ascii=False) + "\n"
                    for i, p in enumerate(d["paragraphs"]))
 
 

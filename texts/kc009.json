@@ -9,7 +9,33 @@
 "source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
 "license": "CC BY-NC 2.1 JP",
 "audio": [],
-"names": {},
+"names": {
+"Cambodia": "Cambodia"
+},
+"phrases": {
+"春夏秋冬": [
+"しゅんかしゅうとう",
+"名詞",
+"spring-summer-autumn-winter"
+],
+"風邪を{ひか}ない": [
+"ひか",
+"動詞",
+"catch",
+"ひく"
+],
+"風邪を{ひか}": [
+"ひか",
+"動詞",
+"catch",
+"ひく"
+],
+"煮物": [
+"にもの",
+"名詞",
+"simmered-dish"
+]
+},
 "paragraphs": [
 {
 "text": "これはかぼちゃです。",

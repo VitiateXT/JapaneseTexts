@@ -9,7 +9,22 @@
 "source": "https://www.jpf.go.jp/j/kansai/clip/yomyom/",
 "license": "CC BY-NC 2.1 JP",
 "audio": [],
-"names": {},
+"names": {
+"泉佐野市": "Izumisano City",
+"堺市": "Sakai City",
+"熊取町": "Kumatori Town",
+"田尻町": "Tajiri Town",
+"泉州": "Senshu (region)",
+"大阪市": "Osaka City",
+"大阪城": "Osaka Castle"
+},
+"phrases": {
+"cm": [
+"せんち",
+"接尾辞",
+"cm"
+]
+},
 "paragraphs": [
 {
 "text": "道路にある、これは何ですか？",
